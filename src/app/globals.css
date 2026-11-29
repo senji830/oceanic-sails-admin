@@ -1,26 +1,277 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+:root,
+[data-theme="light"] {
+  --ocean-bg: #f2f5fc;
+  --ocean-surface: #ffffff;
+  --ocean-surface-alt: #eef3fb;
+  --ocean-surface-hover: #e5edf9;
+  --ocean-border: #d5e0f2;
+  --ocean-border-strong: #b6c8e6;
+
+  --ocean-navy: #1f2f6b;
+  --ocean-navy-hover: #172352;
+  --ocean-blue: #036ef8;
+  --ocean-blue-soft: #e6f0ff;
+  --ocean-teal: #1b6b74;
+  --ocean-teal-display: #3499a6;
+  --ocean-teal-soft: #e6f6f7;
+  --ocean-gold: #d97706;
+  --ocean-gold-bright: #f5c52b;
+  --ocean-gold-soft: #fef3c7;
+
+  --ocean-text: #0f1c3f;
+  --ocean-text-muted: #475569;
+  --ocean-text-on-navy: #ffffff;
+
+  --ocean-danger: #b91c1c;
+  --ocean-danger-bg: #fef2f2;
+  --ocean-danger-border: #fca5a5;
+  --ocean-success: #0f5132;
+  --ocean-success-bg: #d1fae5;
+  --ocean-success-border: #6ee7b7;
+  --ocean-warn: #92400e;
+  --ocean-warn-bg: #fef3c7;
+  --ocean-warn-border: #fcd34d;
+
+  --ocean-focus: #036ef8;
+  --ocean-shadow: 0 10px 28px -12px rgba(31, 47, 107, 0.14);
+  --ocean-radar-bg: #0c1f3f;
+  --ocean-radar-ring: rgba(52, 153, 166, 0.28);
+}
+
+[data-theme="dark"] {
+  --ocean-bg: #0b1426;
+  --ocean-surface: #111d35;
+  --ocean-surface-alt: #162442;
+  --ocean-surface-hover: #1d2f54;
+  --ocean-border: #243861;
+  --ocean-border-strong: #355187;
+
+  --ocean-navy: #e2e8f0;
+  --ocean-navy-hover: #ffffff;
+  --ocean-blue: #60a5fa;
+  --ocean-blue-soft: rgba(96, 165, 250, 0.16);
+  --ocean-teal: #5bb8c4;
+  --ocean-teal-display: #5bb8c4;
+  --ocean-teal-soft: rgba(91, 184, 196, 0.14);
+  --ocean-gold: #fde68a;
+  --ocean-gold-bright: #f5c52b;
+  --ocean-gold-soft: rgba(245, 197, 43, 0.16);
+
+  --ocean-text: #f1f5f9;
+  --ocean-text-muted: #cbd5e1;
+  --ocean-text-on-navy: #0b1426;
+
+  --ocean-danger: #fca5a5;
+  --ocean-danger-bg: #450a0a;
+  --ocean-danger-border: #b91c1c;
+  --ocean-success: #6ee7b7;
+  --ocean-success-bg: #064e3b;
+  --ocean-success-border: #059669;
+  --ocean-warn: #fde68a;
+  --ocean-warn-bg: #451a03;
+  --ocean-warn-border: #d97706;
+
+  --ocean-focus: #60a5fa;
+  --ocean-shadow: 0 14px 32px -12px rgba(0, 0, 0, 0.55);
+  --ocean-radar-bg: #071122;
+  --ocean-radar-ring: rgba(91, 184, 196, 0.3);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--ocean-bg);
+    color: var(--ocean-text);
+  }
+
+  body {
+    background-color: var(--ocean-bg);
+    color: var(--ocean-text);
+    font-family: var(--font-sans);
+    transition: background-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    overflow-x: clip;
+  }
+
+  a[href],
+  button,
+  summary,
+  select,
+  label[for],
+  label:has(> input[type="checkbox"], > input[type="radio"]),
+  [role="button"],
+  [role="link"],
+  [role="tab"],
+  [role="menuitem"],
+  [role="option"],
+  [role="switch"],
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="file"],
+  input[type="submit"],
+  input[type="button"],
+  input[type="reset"],
+  input[type="range"] {
+    cursor: pointer;
+  }
+
+  :disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2.5px solid var(--ocean-focus);
+    outline-offset: 2px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Smooth organic oceanic motion curves (no stiff linear easing) */
+@keyframes oceanicCompassFloat {
+  0%,
+  100% {
+    transform: rotate(-3deg) scale(1);
+  }
+  50% {
+    transform: rotate(3deg) scale(1.02);
+  }
+}
+
+@keyframes oceanicRadarSweep {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes oceanicWaveDrift {
+  0%,
+  100% {
+    transform: translateX(0px);
+  }
+  50% {
+    transform: translateX(6px);
+  }
+}
+
+@keyframes oceanicEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes oceanicSosPing {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(1.85);
+    opacity: 0;
+  }
+}
+
+.ocean-ease {
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ocean-spring {
+  transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.animate-ocean-enter {
+  animation: oceanicEnter 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-compass-needle {
+  transform-origin: 50% 50%;
+  transition: transform 620ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.group:hover .animate-compass-needle,
+.logo-interactive:hover .animate-compass-needle {
+  transform: rotate(18deg) scale(1.04);
+}
+
+.animate-radar-sweep {
+  transform-origin: 50% 50%;
+  animation: oceanicRadarSweep 6.4s linear infinite;
+}
+
+.radar-paused .animate-radar-sweep {
+  animation-play-state: paused;
+}
+
+.animate-sos-ping {
+  transform-origin: center;
+  animation: oceanicSosPing 1.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.animate-wave-drift {
+  animation: oceanicWaveDrift 4.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-ocean-enter,
+  .animate-radar-sweep,
+  .animate-sos-ping,
+  .animate-wave-drift {
+    animation: none !important;
+  }
+
+  .animate-compass-needle,
+  .ocean-ease,
+  .ocean-spring {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+@media print {
+  html,
+  body,
+  [data-theme="dark"] {
+    background: #ffffff !important;
+    color: #0f1c3f !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print\:hidden {
+    display: none !important;
+  }
+
+  .print\:block {
+    display: block !important;
+  }
+
+  .print\:min-h-0 {
+    min-height: 0 !important;
+  }
 }
