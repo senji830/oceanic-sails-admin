@@ -1,150 +1,34 @@
 @import "tailwindcss";
 
-:root,
-[data-theme="light"] {
-  --ocean-bg: #f2f5fc;
-  --ocean-surface: #ffffff;
-  --ocean-surface-alt: #eef3fb;
-  --ocean-surface-hover: #e5edf9;
-  --ocean-border: #d5e0f2;
-  --ocean-border-strong: #b6c8e6;
-
-  --ocean-navy: #1f2f6b;
-  --ocean-navy-hover: #172352;
-  --ocean-blue: #036ef8;
-  --ocean-blue-soft: #e6f0ff;
-  --ocean-teal: #1b6b74;
-  --ocean-teal-display: #3499a6;
-  --ocean-teal-soft: #e6f6f7;
-  --ocean-gold: #d97706;
-  --ocean-gold-bright: #f5c52b;
-  --ocean-gold-soft: #fef3c7;
-
-  --ocean-text: #0f1c3f;
-  --ocean-text-muted: #475569;
-  --ocean-text-on-navy: #ffffff;
-
-  --ocean-danger: #b91c1c;
-  --ocean-danger-bg: #fef2f2;
-  --ocean-danger-border: #fca5a5;
-  --ocean-success: #0f5132;
-  --ocean-success-bg: #d1fae5;
-  --ocean-success-border: #6ee7b7;
-  --ocean-warn: #92400e;
-  --ocean-warn-bg: #fef3c7;
-  --ocean-warn-border: #fcd34d;
-
-  --ocean-focus: #036ef8;
-  --ocean-shadow: 0 10px 28px -12px rgba(31, 47, 107, 0.14);
-  --ocean-radar-bg: #0c1f3f;
-  --ocean-radar-ring: rgba(52, 153, 166, 0.28);
-}
-
-[data-theme="dark"] {
-  --ocean-bg: #0b1426;
-  --ocean-surface: #111d35;
-  --ocean-surface-alt: #162442;
-  --ocean-surface-hover: #1d2f54;
-  --ocean-border: #243861;
-  --ocean-border-strong: #355187;
-
-  --ocean-navy: #e2e8f0;
-  --ocean-navy-hover: #ffffff;
-  --ocean-blue: #60a5fa;
-  --ocean-blue-soft: rgba(96, 165, 250, 0.16);
-  --ocean-teal: #5bb8c4;
-  --ocean-teal-display: #5bb8c4;
-  --ocean-teal-soft: rgba(91, 184, 196, 0.14);
-  --ocean-gold: #fde68a;
-  --ocean-gold-bright: #f5c52b;
-  --ocean-gold-soft: rgba(245, 197, 43, 0.16);
-
-  --ocean-text: #f1f5f9;
-  --ocean-text-muted: #cbd5e1;
-  --ocean-text-on-navy: #0b1426;
-
-  --ocean-danger: #fca5a5;
-  --ocean-danger-bg: #450a0a;
-  --ocean-danger-border: #b91c1c;
-  --ocean-success: #6ee7b7;
-  --ocean-success-bg: #064e3b;
-  --ocean-success-border: #059669;
-  --ocean-warn: #fde68a;
-  --ocean-warn-bg: #451a03;
-  --ocean-warn-border: #d97706;
-
-  --ocean-focus: #60a5fa;
-  --ocean-shadow: 0 14px 32px -12px rgba(0, 0, 0, 0.55);
-  --ocean-radar-bg: #071122;
-  --ocean-radar-ring: rgba(91, 184, 196, 0.3);
-}
-
-@theme inline {
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
-}
-
 @layer base {
-  html {
-    scroll-behavior: smooth;
-    background-color: var(--ocean-bg);
-    color: var(--ocean-text);
-  }
-
+  html,
   body {
-    background-color: var(--ocean-bg);
-    color: var(--ocean-text);
-    font-family: var(--font-sans);
-    transition: background-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
-      color 260ms cubic-bezier(0.22, 1, 0.36, 1);
-    overflow-x: clip;
+    background-color: #f5f7fb;
+    color: #0f172a;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont,
+      sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
-  a[href],
   button,
-  summary,
+  a,
   select,
-  label[for],
-  label:has(> input[type="checkbox"], > input[type="radio"]),
-  [role="button"],
-  [role="link"],
-  [role="tab"],
-  [role="menuitem"],
-  [role="option"],
-  [role="switch"],
-  input[type="checkbox"],
-  input[type="radio"],
-  input[type="file"],
-  input[type="submit"],
-  input[type="button"],
-  input[type="reset"],
-  input[type="range"] {
+  input[type="checkbox"] {
     cursor: pointer;
   }
 
-  :disabled,
-  [aria-disabled="true"] {
-    cursor: not-allowed;
-  }
-
-  :focus-visible {
-    outline: 2.5px solid var(--ocean-focus);
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #1668e3;
     outline-offset: 2px;
   }
 }
 
-/* Smooth organic oceanic motion curves (no stiff linear easing) */
-@keyframes oceanicCompassFloat {
-  0%,
-  100% {
-    transform: rotate(-3deg) scale(1);
-  }
-  50% {
-    transform: rotate(3deg) scale(1.02);
-  }
-}
-
-@keyframes oceanicRadarSweep {
+@keyframes radar-sweep {
   from {
     transform: rotate(0deg);
   }
@@ -153,20 +37,22 @@
   }
 }
 
-@keyframes oceanicWaveDrift {
+@keyframes sos-pulse {
   0%,
   100% {
-    transform: translateX(0px);
+    transform: scale(1);
+    opacity: 0.55;
   }
   50% {
-    transform: translateX(6px);
+    transform: scale(1.22);
+    opacity: 0.2;
   }
 }
 
-@keyframes oceanicEnter {
+@keyframes page-enter {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.99);
+    transform: translateY(16px);
   }
   to {
     opacity: 1;
@@ -174,104 +60,273 @@
   }
 }
 
-@keyframes oceanicSosPing {
+@keyframes route-bar {
   0% {
-    transform: scale(0.85);
-    opacity: 0.75;
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  65% {
+    transform: scaleX(0.88);
+    opacity: 1;
   }
   100% {
-    transform: scale(1.85);
+    transform: scaleX(1);
     opacity: 0;
   }
 }
 
-.ocean-ease {
-  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+@keyframes drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
 }
 
-.ocean-spring {
-  transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
-.animate-ocean-enter {
-  animation: oceanicEnter 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+@keyframes nav-indicator-in {
+  from {
+    transform: scaleY(0.15);
+    opacity: 0;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
 }
 
-.animate-compass-needle {
-  transform-origin: 50% 50%;
-  transition: transform 620ms cubic-bezier(0.34, 1.56, 0.64, 1);
+@keyframes nav-pill-in {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
-.group:hover .animate-compass-needle,
-.logo-interactive:hover .animate-compass-needle {
-  transform: rotate(18deg) scale(1.04);
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes tab-switch {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes route-flow {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes beacon-ring {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.72;
+  }
+  70% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
 }
 
 .animate-radar-sweep {
-  transform-origin: 50% 50%;
-  animation: oceanicRadarSweep 6.4s linear infinite;
+  animation: radar-sweep 12s linear infinite;
 }
 
-.radar-paused .animate-radar-sweep {
-  animation-play-state: paused;
+.animate-sos-pulse {
+  animation: sos-pulse 2.2s ease-in-out infinite;
 }
 
-.animate-sos-ping {
+.animate-page-enter {
+  animation: page-enter 420ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.animate-route-bar {
+  transform-origin: left center;
+  animation: route-bar 560ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-drawer-in {
+  animation: drawer-in 300ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.animate-backdrop-in {
+  animation: backdrop-in 240ms ease-out backwards;
+}
+
+.animate-nav-indicator {
   transform-origin: center;
-  animation: oceanicSosPing 1.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: nav-indicator-in 340ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
-.animate-wave-drift {
-  animation: oceanicWaveDrift 4.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+.animate-nav-pill {
+  animation: nav-pill-in 300ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
+.animate-modal-in {
+  animation: modal-in 320ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.animate-fade-up {
+  animation: fade-up 440ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.animate-tab-switch {
+  animation: tab-switch 340ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.animate-slide-in-right {
+  animation: slide-in-right 320ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.animate-route-flow {
+  animation: route-flow 1.6s linear infinite;
+}
+
+.animate-beacon-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: beacon-ring 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* Purposeful staggered entrance for direct page blocks inside AdminShell main */
+.page-stagger > * > *:nth-child(1) {
+  animation: fade-up 420ms cubic-bezier(0.16, 1, 0.3, 1) 0ms backwards;
+}
+.page-stagger > * > *:nth-child(2) {
+  animation: fade-up 420ms cubic-bezier(0.16, 1, 0.3, 1) 70ms backwards;
+}
+.page-stagger > * > *:nth-child(3) {
+  animation: fade-up 420ms cubic-bezier(0.16, 1, 0.3, 1) 140ms backwards;
+}
+.page-stagger > * > *:nth-child(4) {
+  animation: fade-up 420ms cubic-bezier(0.16, 1, 0.3, 1) 210ms backwards;
+}
+.page-stagger > * > *:nth-child(5) {
+  animation: fade-up 420ms cubic-bezier(0.16, 1, 0.3, 1) 280ms backwards;
+}
+.page-stagger > * > *:nth-child(n + 6) {
+  animation: fade-up 420ms cubic-bezier(0.16, 1, 0.3, 1) 340ms backwards;
+}
+
+/* Staggered grid card reveal */
+.stagger-grid > *:nth-child(1) {
+  animation: fade-up 420ms cubic-bezier(0.16, 1, 0.3, 1) 40ms backwards;
+}
+.stagger-grid > *:nth-child(2) {
+  animation: fade-up 420ms cubic-bezier(0.16, 1, 0.3, 1) 110ms backwards;
+}
+.stagger-grid > *:nth-child(3) {
+  animation: fade-up 420ms cubic-bezier(0.16, 1, 0.3, 1) 180ms backwards;
+}
+.stagger-grid > *:nth-child(4) {
+  animation: fade-up 420ms cubic-bezier(0.16, 1, 0.3, 1) 250ms backwards;
+}
+.stagger-grid > *:nth-child(n + 5) {
+  animation: fade-up 420ms cubic-bezier(0.16, 1, 0.3, 1) 310ms backwards;
+}
+
+.card-interactive {
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 220ms ease;
+}
+
+.card-interactive:hover {
+  transform: translateY(-3px);
+  border-color: #bfd6ff;
+  box-shadow: 0 12px 24px -8px rgba(22, 104, 227, 0.14);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  .animate-ocean-enter,
   .animate-radar-sweep,
-  .animate-sos-ping,
-  .animate-wave-drift {
+  .animate-sos-pulse,
+  .animate-route-flow,
+  .animate-beacon-ring {
     animation: none !important;
   }
-
-  .animate-compass-needle,
-  .ocean-ease,
-  .ocean-spring {
-    transition-duration: 0.01ms !important;
+  .animate-page-enter,
+  .animate-fade-up,
+  .animate-tab-switch,
+  .animate-modal-in,
+  .animate-slide-in-right,
+  .page-stagger > * > *,
+  .stagger-grid > * {
+    animation: backdrop-in 150ms ease-out backwards !important;
+  }
+  .card-interactive:hover {
+    transform: none;
   }
 }
 
-@page {
-  size: A4 portrait;
-  margin: 12mm;
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
 }
 
-@media print {
-  html,
-  body,
-  [data-theme="dark"] {
-    background: #ffffff !important;
-    color: #0f1c3f !important;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
-  }
+::-webkit-scrollbar-track {
+  background: transparent;
+}
 
-  .print\:hidden {
-    display: none !important;
-  }
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
 
-  .print\:block {
-    display: block !important;
-  }
-
-  .print\:min-h-0 {
-    min-height: 0 !important;
-  }
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
 }
