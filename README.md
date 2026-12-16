@@ -1,6 +1,6 @@
 # Oceanic Sails - Admin Web Dashboard
 
-Dashboard web administrasi pelabuhan perikanan **Oceanic Sails** dibangun dengan **Next.js 16 (App Router)**, **React 19**, **TypeScript**, **Tailwind CSS v4**, dan **MySQL 8.4**.
+Dashboard web administrasi pelabuhan perikanan **Oceanic Sails** dibangun dengan **Next.js 16 (App Router)**, **React 19**, **TypeScript**, **Tailwind CSS v4**, dan **MySQL 8.4 (Laragon)**.
 
 ## Fitur Utama
 
@@ -14,77 +14,30 @@ Dashboard web administrasi pelabuhan perikanan **Oceanic Sails** dibangun dengan
 
 ---
 
-## Cara Memasang di Perangkat Tim
+## Cara Memasang di Perangkat Tim (dari GitHub)
 
-Pilih salah satu dari dua cara di bawah ini. **Cara 1 (Docker)** sangat direkomendasikan agar seluruh tim memakai versi Node.js dan MySQL yang sama persis tanpa instalasi manual.
-
-### Cara 1: Menggunakan Docker (Direkomendasikan)
-
-#### Prasyarat
+### Prasyarat
 - **Git**
-- **Docker Desktop** (pastikan sudah terpasang dan sedang menyala)
-
-#### Langkah Pemasangan
-1. **Clone repository GitHub:**
-   ```bash
-   git clone https://github.com/senji830/oceanic-sails-admin.git
-   cd oceanic-sails-admin
-   ```
-2. **Bangun dan jalankan container (Web + MySQL 8.4):**
-   ```bash
-   docker compose up -d --build
-   ```
-   Perintah ini otomatis:
-   - Membangun aplikasi Next.js (`oceanic-sails-web`) di port `3000`.
-   - Menjalankan database MySQL `8.4` (`oceanic-sails-mysql`) di port host `3307` (tidak bentrok dengan Laragon/XAMPP di `3306`).
-   - Mengimpor seluruh 12 tabel dan data awal dari `database/oceanic_sails_admin_laragon_dump.sql`.
-3. **Buka aplikasi di browser:**
-   - Aplikasi: `http://localhost:3000`
-   - Cek koneksi database: `http://localhost:3000/api/health` (harus mengembalikan `{"ok":true,...}`)
-
-#### Perintah Docker untuk Sehari-hari
-```bash
-# Cek status container
-docker compose ps
-
-# Lihat log aplikasi & database
-docker compose logs -f
-
-# Hentikan container (data database tetap tersimpan)
-docker compose down
-
-# Update aplikasi setelah git pull
-git pull origin main
-docker compose up -d --build
-
-# Reset ulang database ke kondisi dump awal di GitHub
-docker compose down -v
-docker compose up -d --build
-```
-
----
-
-### Cara 2: Tanpa Docker (Node.js + Laragon MySQL)
-
-Cocok untuk pengembangan lokal langsung dengan hot-reload (`npm run dev`).
-
-#### Prasyarat
 - **Node.js** versi `20+`
 - **Laragon** (MySQL `8.x` aktif di port `3306`)
 
-#### Langkah Pemasangan
-1. **Clone repository dan pasang dependensi:**
+### Langkah Pemasangan
+1. **Clone repository dari GitHub:**
    ```bash
    git clone https://github.com/senji830/oceanic-sails-admin.git
    cd oceanic-sails-admin
+   ```
+2. **Pasang dependensi proyek:**
+   ```bash
    npm install
    ```
-2. **Buat file environment lokal:**
+3. **Buat file konfigurasi environment lokal:**
    Salin `.env.example` menjadi `.env.local`:
    ```bash
    cp .env.example .env.local
    ```
    *(Di Windows Command Prompt gunakan `copy .env.example .env.local`)*
+
    Isi default untuk Laragon:
    ```env
    DB_HOST=127.0.0.1
@@ -93,18 +46,21 @@ Cocok untuk pengembangan lokal langsung dengan hot-reload (`npm run dev`).
    DB_PASSWORD=
    DB_NAME=oceanic_sails_admin
    ```
-3. **Nyalakan MySQL di Laragon:**
-   Buka **Laragon** lalu klik **Start All**.
-4. **Inisialisasi database:**
-   ```bash
-   npm run db:setup
-   ```
-   *(Atau impor manual file `database/oceanic_sails_admin_laragon_dump.sql` melalui HeidiSQL / phpMyAdmin).*
-5. **Jalankan server pengembangan:**
+4. **Nyalakan MySQL di Laragon:**
+   Buka aplikasi **Laragon**, lalu klik **Start All** agar layanan MySQL berjalan di `127.0.0.1:3306`.
+5. **Inisialisasi database:**
+   - **Cara cepat (otomatis via script):**
+     ```bash
+     npm run db:setup
+     ```
+   - **Atau impor manual (HeidiSQL / phpMyAdmin di Laragon):**
+     Impor file `database/oceanic_sails_admin_laragon_dump.sql` untuk mendapatkan seluruh 12 tabel beserta data terbaru.
+6. **Jalankan server pengembangan:**
    ```bash
    npm run dev
    ```
-   Buka `http://localhost:3000`.
+   Buka aplikasi di `http://localhost:3000`.
+   Cek status koneksi database di `http://localhost:3000/api/health` (harus menampilkan `{"ok":true,...}`).
 
 ---
 
@@ -119,31 +75,29 @@ Cocok untuk pengembangan lokal langsung dengan hot-reload (`npm run dev`).
 
 ## Alur Kerja Tim (Git)
 
-1. Sebelum mulai mengedit kode, selalu ambil perubahan terbaru:
+1. Sebelum mulai mengerjakan perubahan, selalu tarik update terbaru:
    ```bash
    git pull origin main
    ```
-2. Pastikan lolos pemeriksaan lint dan build sebelum commit:
+2. Jika ada perubahan dependensi (`package.json`), jalankan `npm install`.
+3. Pastikan lolos pemeriksaan lint dan build sebelum commit & push:
    ```bash
    npm run lint
    npm run build
    ```
-   *(Di Windows PowerShell jika muncul error execution policy, jalankan lewat `cmd /c "npm run lint && npm run build"`).*
-3. Jangan pernah commit file `.env.local` (sudah diabaikan oleh `.gitignore`).
+   *(Di Windows PowerShell jika terblokir execution policy, jalankan lewat `cmd /c "npm run lint && npm run build"`).*
+4. Jangan pernah commit file `.env.local` (sudah diabaikan oleh `.gitignore`).
 
 ---
 
 ## Pemecahan Masalah Umum
 
-- **Error `port 3000 is already allocated` saat `docker compose up`:**
-  Hentikan server `npm run dev` yang sedang berjalan, atau jalankan Docker di port lain:
-  ```bash
-  APP_PORT=3001 docker compose up -d
-  ```
-- **Docker tidak bisa dijalankan (`cannot connect to the Docker daemon`):**
-  Pastikan aplikasi **Docker Desktop** sudah dibuka dan statusnya *Engine running*.
-- **Error `ECONNREFUSED 127.0.0.1:3306` saat memakai Cara 2 (Laragon):**
-  Pastikan layanan MySQL di Laragon sudah menyala (`Start All`).
+- **Error `ECONNREFUSED 127.0.0.1:3306`:**
+  Pastikan aplikasi **Laragon** sudah dibuka dan layanan MySQL aktif (`Start All`).
+- **Error Execution Policy di PowerShell saat menjalankan `npm`:**
+  Jalankan perintah lewat `cmd /c "npm run dev"` atau `cmd /c "npm run db:setup"`.
+- **Tabel belum muncul di database:**
+  Jalankan ulang `npm run db:setup` atau impor `database/oceanic_sails_admin_laragon_dump.sql` di HeidiSQL/phpMyAdmin.
 
 ---
 

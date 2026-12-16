@@ -18,7 +18,6 @@ Web dashboard administrasi pelabuhan perikanan **Oceanic Sails** (Bahasa Indones
 - **Lint**: `npm run lint`
 - **Production Build**: `npm run build`
 - **Database Setup / Seed**: `npm run db:setup` (menjalankan `scripts/init-db.mjs` terhadap `database/oceanic_sails_admin.sql`)
-- **Docker (Web + MySQL 8.4)**: `docker compose up -d --build` (menjalankan Next.js standalone di `http://localhost:3000` dan MySQL 8.4 di port host `3307` dengan auto-import `database/oceanic_sails_admin_laragon_dump.sql`)
 - **Catatan Windows PowerShell**: Jika execution policy memblokir `npm.ps1`, jalankan lewat `cmd /c "npm run lint && npm run build"`.
 
 ## Database & Laragon Integration
