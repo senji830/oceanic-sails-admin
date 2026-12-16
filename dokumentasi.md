@@ -50,6 +50,15 @@
    ```
    Buka browser di `http://localhost:3000`.
 
+### Menjalankan dengan Docker (Direkomendasikan untuk Tim & Deploy)
+Jika **Docker Desktop** sudah terpasang, Anda tidak perlu menginstal Laragon atau mengimpor database secara manual:
+```bash
+docker compose up -d --build
+```
+- Aplikasi web berjalan di `http://localhost:3000` (`oceanic-sails-web`, Next.js `output: "standalone"`).
+- MySQL `8.4` berjalan di container `oceanic-sails-mysql` (port host `3307` agar tidak bentrok dengan Laragon di `3306`) dan otomatis mengimpor `database/oceanic_sails_admin_laragon_dump.sql` saat pertama kali dijalankan.
+- Untuk menghentikan container: `docker compose down` (atau `docker compose down -v` untuk mereset volume database).
+
 ### Perintah Lainnya
 - **Linting:** `npm run lint`
 - **Build Produksi:** `npm run build`
