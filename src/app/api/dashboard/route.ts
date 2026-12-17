@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import type { RowDataPacket } from "mysql2/promise";
+import { getAuthenticatedAdmin, unauthorizedResponse } from "@/lib/api-auth";
 import { execSql, queryRows, recordActivity } from "@/lib/db";
 
 interface BuoyRow extends RowDataPacket {
@@ -63,6 +64,8 @@ interface AccountCountRow extends RowDataPacket {
 
 export async function GET() {
   await connection();
+  const admin = await getAuthenticatedAdmin();
+  if (!admin) return unauthorizedResponse();
   try {
     const [buoys, vessels, permits, catches, fuels, logs, accountCounts] =
       await Promise.all([
@@ -168,6 +171,8 @@ export async function GET() {
 }
 
 export async function PATCH(request: Request) {
+  const admin = await getAuthenticatedAdmin();
+  if (!admin) return unauthorizedResponse();
   try {
     const body = (await request.json()) as {
       type?: "permit" | "catch" | "fuel";

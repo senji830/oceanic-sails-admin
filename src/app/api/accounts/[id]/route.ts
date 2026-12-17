@@ -1,5 +1,6 @@
 import { connection, type NextRequest } from "next/server";
 import type { RowDataPacket } from "mysql2/promise";
+import { getAuthenticatedAdmin, unauthorizedResponse } from "@/lib/api-auth";
 import { hashSecret } from "@/lib/auth";
 import { execSql, formatTimeLabel, queryRows, recordActivity } from "@/lib/db";
 import {
@@ -179,6 +180,8 @@ export async function GET(
   ctx: RouteContext<"/api/accounts/[id]">
 ) {
   await connection();
+  const admin = await getAuthenticatedAdmin();
+  if (!admin) return unauthorizedResponse();
   try {
     const { id } = await ctx.params;
     const accountCode = decodeURIComponent(id);
@@ -210,6 +213,8 @@ export async function PATCH(
   request: NextRequest,
   ctx: RouteContext<"/api/accounts/[id]">
 ) {
+  const admin = await getAuthenticatedAdmin();
+  if (!admin) return unauthorizedResponse();
   try {
     const { id } = await ctx.params;
     const accountCode = decodeURIComponent(id);
@@ -424,6 +429,8 @@ export async function DELETE(
   _request: NextRequest,
   ctx: RouteContext<"/api/accounts/[id]">
 ) {
+  const admin = await getAuthenticatedAdmin();
+  if (!admin) return unauthorizedResponse();
   try {
     const { id } = await ctx.params;
     const accountCode = decodeURIComponent(id);

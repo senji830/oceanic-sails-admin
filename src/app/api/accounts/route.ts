@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import type { RowDataPacket } from "mysql2/promise";
+import { getAuthenticatedAdmin, unauthorizedResponse } from "@/lib/api-auth";
 import { hashSecret } from "@/lib/auth";
 import { execSql, formatTimeLabel, queryRows, recordActivity } from "@/lib/db";
 import {
@@ -46,6 +47,8 @@ async function computeNextCode(role: "Nahkoda" | "Kru"): Promise<string> {
 
 export async function GET() {
   await connection();
+  const admin = await getAuthenticatedAdmin();
+  if (!admin) return unauthorizedResponse();
   try {
     const [rows, vessels, nextNahkoda, nextKru] = await Promise.all([
       queryRows<CrewAccountDbRow>(
@@ -89,6 +92,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const admin = await getAuthenticatedAdmin();
+  if (!admin) return unauthorizedResponse();
   try {
     const body = (await request.json()) as {
       name?: string;

@@ -1,25 +1,14 @@
 import crypto from "crypto";
 import { cookies } from "next/headers";
-import type { RowDataPacket } from "mysql2/promise";
-import { execSql, queryRows } from "@/lib/db";
+import { execSql } from "@/lib/db";
+import {
+  getAdminBySessionToken,
+  SESSION_COOKIE_NAME,
+  type AdminUser,
+} from "@/lib/session-store";
 
-export const SESSION_COOKIE_NAME = "os_session";
-
-export interface AdminUser {
-  id: number;
-  adminCode: string;
-  fullName: string;
-  initials: string;
-  role: "Super Admin" | "Admin Pelabuhan";
-}
-
-interface AdminSessionRow extends RowDataPacket {
-  id: number;
-  admin_code: string;
-  full_name: string;
-  initials: string;
-  role: "Super Admin" | "Admin Pelabuhan";
-}
+export { SESSION_COOKIE_NAME };
+export type { AdminUser };
 
 export function hashSecret(plainText: string, salt?: string): string {
   const actualSalt = salt ?? crypto.randomBytes(16).toString("hex");
@@ -61,23 +50,5 @@ export async function getSessionAdmin(): Promise<AdminUser | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   if (!token) return null;
-
-  const rows = await queryRows<AdminSessionRow>(
-    `SELECT a.id, a.admin_code, a.full_name, a.initials, a.role
-     FROM admin_sessions s
-     INNER JOIN admins a ON a.id = s.admin_id
-     WHERE s.token = ? AND s.expires_at > NOW() AND a.is_active = 1
-     LIMIT 1`,
-    [token]
-  );
-
-  if (rows.length === 0) return null;
-  const row = rows[0];
-  return {
-    id: row.id,
-    adminCode: row.admin_code,
-    fullName: row.full_name,
-    initials: row.initials,
-    role: row.role,
-  };
+  return getAdminBySessionToken(token);
 }
