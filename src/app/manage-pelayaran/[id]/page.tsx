@@ -150,13 +150,13 @@ function ScheduleDetailContent() {
             {isCompleted ? (
               <>
                 <Link
-                  href="/dashboard#laporan-tangkapan"
+                  href={`/laporan-tangkapan/${schedule.completedResult?.reportCode ?? "LTK-0031"}`}
                   className="px-3.5 py-2 rounded-[9px] bg-white border border-[#DCE4F0] hover:bg-[#F8FAFC] text-[#1D4ED8] text-[12px] font-semibold transition-colors"
                 >
                   Lihat Laporan Tangkapan
                 </Link>
                 <Link
-                  href="/dashboard#keuangan"
+                  href={`/laporan-tangkapan/${schedule.completedResult?.reportCode ?? "LTK-0031"}/perhitungan`}
                   className="px-4 py-2 rounded-[9px] bg-[#1463FF] hover:bg-[#0F52D6] text-white text-[12px] font-semibold transition-colors"
                 >
                   Lihat Perhitungan Pajak
@@ -246,7 +246,7 @@ function ScheduleDetailContent() {
                   </p>
                 </div>
                 <Link
-                  href="/dashboard#laporan-tangkapan"
+                  href={`/laporan-tangkapan/${schedule.completedResult.reportCode}`}
                   className="px-3.5 py-1.5 rounded-[8px] bg-[#1463FF] hover:bg-[#0F52D6] text-white text-[11.5px] font-semibold"
                 >
                   Lihat Laporan
@@ -592,7 +592,7 @@ export default function ScheduleDetailPage() {
     <Suspense
       fallback={
         <AdminShell
-          title="Manajemen Jadwal"
+          title="Manajemen Pelayaran"
           activeHref="/manage-pelayaran"
           dateTimeText="Jumat, 11 Desember 2026 · 14.25"
         >

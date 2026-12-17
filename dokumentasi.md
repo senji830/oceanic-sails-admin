@@ -102,6 +102,22 @@ Kata sandi admin disimpan dalam bentuk hash `scrypt` bergaram (*salted hash*) di
 │   │   │   └── [id]/
 │   │   │       ├── page.tsx         # Detail Jadwal (konfirmasi kru, kesiapan berlayar, modal & hasil)
 │   │   │       └── kirim/page.tsx   # Kirim Penugasan (pratinjau email Nahkoda/Kru + modal surat lengkap)
+│   │   ├── izin-berlayar/
+│   │   │   ├── page.tsx             # Izin Berlayar (KPI, Perlu Diputuskan, Riwayat Pengajuan + Ekspor CSV)
+│   │   │   └── [id]/
+│   │   │       ├── page.tsx         # Tinjau Pengajuan Izin (Ringkasan, 6 Syarat, Awak, Rute, Keputusan)
+│   │   │       └── disetujui/page.tsx # Izin Disetujui (QR Laik Laut & pratinjau Aplikasi Nahkoda)
+│   │   ├── laporan-tangkapan/
+│   │   │   ├── page.tsx             # Laporan Tangkapan (KPI, Komposisi Bulan Ini, Daftar Laporan + Ekspor CSV)
+│   │   │   └── [id]/
+│   │   │       ├── page.tsx         # Detail & Verifikasi Laporan (Ringkasan, Tangki AI Scan, Rekap Jenis Ikan)
+│   │   │       └── perhitungan/page.tsx # Perhitungan Pajak & Retribusi (input Harga Jual Final & Finalkan)
+│   │   ├── data-kapal/
+│   │   │   ├── page.tsx             # Data Kapal (KPI, filter, mode Kartu & Tabel + Ekspor CSV)
+│   │   │   ├── tambah/page.tsx      # Tambah Kapal Baru (7 bagian + pratinjau kartu & kelengkapan)
+│   │   │   └── [id]/
+│   │   │       ├── page.tsx         # Detail Kapal (6 tab: Ringkasan, Spesifikasi, Dokumen, Pelacak, Riwayat, Awak)
+│   │   │       └── edit/page.tsx    # Edit Kapal (7 bagian + Informasi Kapal & Nonaktifkan Kapal)
 │   │   ├── manajemen-akun/
 │   │   │   ├── page.tsx             # Daftar Akun Nahkoda & Kru + Filter + Ekspor CSV
 │   │   │   ├── tambah/page.tsx      # Tambah Akun Baru (Form lengkap + OCR KTP)
@@ -129,7 +145,8 @@ Kata sandi admin disimpan dalam bentuk hash `scrypt` bergaram (*salted hash*) di
 │   │   ├── sos-data.ts              # Dataset 9 insiden SOS, log kejadian, & daftar bantuan terdekat
 │   │   ├── sos-dispatch-map.tsx     # Peta Bantuan SVG interaktif dengan animasi rute penyelamatan
 │   │   ├── schedule-data.ts         # Dataset 10 jadwal pelayaran, kalender 14 hari, personel, & perbekalan
-│   │   └── schedule-route-map.tsx   # Peta Rute Tangkap SVG & ilustrasi kapal nelayan (TrawlerBoatSvg)
+│   │   ├── schedule-route-map.tsx   # Peta Rute Tangkap SVG & ilustrasi kapal nelayan (TrawlerBoatSvg)
+│   │   └── permit-data.ts           # Dataset pengajuan Izin Berlayar, 6 syarat, awak, & kode QR Laik Laut
 │   └── lib/
 │       ├── db.ts                    # Pool koneksi mysql2/promise + helper query & log aktivitas
 │       ├── auth.ts                  # Hash/verifikasi scrypt & manajemen sesi admin

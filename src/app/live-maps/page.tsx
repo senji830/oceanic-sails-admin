@@ -14,6 +14,7 @@ import {
   SAILING_SHIPS,
   WARNING_HISTORY,
 } from "@/components/live-maps-data";
+import { findVesselIdByName } from "@/components/vessel-data";
 
 type FilterTab = "semua" | "berlayar" | "peringatan" | "pelabuhan";
 
@@ -416,13 +417,12 @@ export default function LiveMapsPage() {
                     >
                       Kirim Peringatan ke Kapal
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab("peringatan")}
-                      className="px-3 py-1.5 rounded-[7px] bg-white border border-[#FECACA] hover:bg-[#FFF5F5] text-[#B91C1C] text-[11.5px] font-semibold transition-colors cursor-pointer"
+                    <Link
+                      href="/sos-insiden"
+                      className="px-3 py-1.5 rounded-[7px] bg-white border border-[#FECACA] hover:bg-[#FFF5F5] text-[#B91C1C] text-[11.5px] font-semibold transition-colors"
                     >
                       Buka Pusat SOS →
-                    </button>
+                    </Link>
                   </div>
                 </div>
 
@@ -699,13 +699,12 @@ export default function LiveMapsPage() {
                         </div>
 
                         <div className="flex items-center gap-2 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => openFullscreen(ship.id)}
-                            className="px-3 py-1.5 rounded-[7px] bg-white border border-[#DCE4F0] hover:bg-[#F8FAFC] text-[#1D4ED8] text-[11.5px] font-semibold transition-colors cursor-pointer"
+                          <Link
+                            href={`/data-kapal/${findVesselIdByName(ship.name)}`}
+                            className="px-3 py-1.5 rounded-[7px] bg-white border border-[#DCE4F0] hover:bg-[#F8FAFC] text-[#1D4ED8] text-[11.5px] font-semibold transition-colors"
                           >
                             Detail Kapal
-                          </button>
+                          </Link>
                           <Link
                             href="/radar-kapal"
                             className="px-3.5 py-1.5 rounded-[7px] bg-[#1463FF] hover:bg-[#0F52D6] text-white text-[11.5px] font-semibold transition-colors"
@@ -1005,18 +1004,12 @@ export default function LiveMapsPage() {
                         Lihat di Radar
                       </Link>
                       <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSosStep((prev) => Math.min(4, prev + 1));
-                            showToast(
-                              "Status penanganan insiden SOS KM Samudra Jaya diperbarui."
-                            );
-                          }}
-                          className="px-3.5 py-1.5 rounded-[7px] bg-[#DC2626] hover:bg-[#B91C1C] text-white text-[11.5px] font-semibold transition-colors cursor-pointer"
+                        <Link
+                          href="/sos-insiden/INS-0128"
+                          className="px-3.5 py-1.5 rounded-[7px] bg-[#DC2626] hover:bg-[#B91C1C] text-white text-[11.5px] font-semibold transition-colors"
                         >
                           Tangani Insiden
-                        </button>
+                        </Link>
                         <button
                           type="button"
                           onClick={() =>
@@ -1429,17 +1422,12 @@ export default function LiveMapsPage() {
                           </button>
                           <div className="flex items-center gap-2">
                             {ship.ready ? (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  showToast(
-                                    `Jadwal pelayaran baru untuk ${ship.name} siap dikonfirmasi.`
-                                  )
-                                }
-                                className="px-3.5 py-1.5 rounded-[7px] bg-[#1463FF] hover:bg-[#0F52D6] text-white text-[11.5px] font-semibold transition-colors cursor-pointer"
+                              <Link
+                                href="/manage-pelayaran/buat"
+                                className="px-3.5 py-1.5 rounded-[7px] bg-[#1463FF] hover:bg-[#0F52D6] text-white text-[11.5px] font-semibold transition-colors"
                               >
                                 {ship.primaryActionLabel}
-                              </button>
+                              </Link>
                             ) : (
                               <Link
                                 href="/manajemen-akun/tambah"
@@ -1448,17 +1436,12 @@ export default function LiveMapsPage() {
                                 {ship.primaryActionLabel}
                               </Link>
                             )}
-                            <button
-                              type="button"
-                              onClick={() =>
-                                showToast(
-                                  `Detail kapal ${ship.name} (${ship.gtNumber}) di ${ship.pier}.`
-                                )
-                              }
-                              className="px-3 py-1.5 rounded-[7px] bg-white border border-[#DCE4F0] hover:bg-[#F8FAFC] text-[#1D4ED8] text-[11.5px] font-semibold transition-colors cursor-pointer"
+                            <Link
+                              href={`/data-kapal/${findVesselIdByName(ship.name)}`}
+                              className="px-3 py-1.5 rounded-[7px] bg-white border border-[#DCE4F0] hover:bg-[#F8FAFC] text-[#1D4ED8] text-[11.5px] font-semibold transition-colors"
                             >
                               Detail Kapal
-                            </button>
+                            </Link>
                           </div>
                         </div>
                       </article>
@@ -1862,28 +1845,21 @@ export default function LiveMapsPage() {
             {/* Bottom Buttons */}
             <div className="grid grid-cols-2 gap-2 mt-4 pt-3 border-t border-white/10">
               {activeShip.sos ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    closeFullscreen();
-                    setActiveTab("peringatan");
-                    showToast("Membuka panel penanganan insiden SOS KM Samudra Jaya.");
-                  }}
-                  className="py-2 rounded-[9px] bg-[#DC2626] hover:bg-[#B91C1C] text-white text-[12px] font-semibold transition-colors cursor-pointer"
+                <Link
+                  href="/sos-insiden/INS-0128"
+                  onClick={closeFullscreen}
+                  className="py-2 rounded-[9px] bg-[#DC2626] hover:bg-[#B91C1C] text-white text-[12px] font-semibold text-center transition-colors"
                 >
                   Tangani Insiden
-                </button>
+                </Link>
               ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    closeFullscreen();
-                    showToast(`Menampilkan ringkasan kapal ${activeShip.name}.`);
-                  }}
-                  className="py-2 rounded-[9px] bg-[#1463FF] hover:bg-[#0F52D6] text-white text-[12px] font-semibold transition-colors cursor-pointer"
+                <Link
+                  href={`/data-kapal/${findVesselIdByName(activeShip.name)}`}
+                  onClick={closeFullscreen}
+                  className="py-2 rounded-[9px] bg-[#1463FF] hover:bg-[#0F52D6] text-white text-[12px] font-semibold text-center transition-colors"
                 >
                   Detail Kapal
-                </button>
+                </Link>
               )}
               <Link
                 href="/radar-kapal"

@@ -894,7 +894,7 @@ export default function ManagePelayaranPage() {
                         </p>
                       </div>
                       <Link
-                        href="/manage-pelayaran/JDW-0045"
+                        href="/manage-pelayaran/JDW-0048"
                         className="px-3 py-1.5 rounded-[8px] border border-[#DCE4F0] text-[11.5px] font-semibold text-[#1D4ED8] hover:bg-[#F1F6FF]"
                       >
                         Pilih Pengganti

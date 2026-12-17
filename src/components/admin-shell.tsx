@@ -14,7 +14,10 @@ interface AdminShellProps {
     | "/radar-kapal"
     | "/live-maps"
     | "/sos-insiden"
-    | "/manage-pelayaran";
+    | "/manage-pelayaran"
+    | "/izin-berlayar"
+    | "/laporan-tangkapan"
+    | "/data-kapal";
   children: React.ReactNode;
 }
 
@@ -64,16 +67,16 @@ const NAV_GROUPS: NavGroup[] = [
   {
     heading: "PELAYARAN",
     items: [
-      { label: "Manage Pelayaran", href: "/manage-pelayaran", icon: "calendar" },
-      { label: "Izin Berlayar", href: "/dashboard#izin-berlayar", icon: "check" },
-      { label: "Laporan Tangkapan", href: "/dashboard#laporan-tangkapan", icon: "file" },
+      { label: "Manajemen Pelayaran", href: "/manage-pelayaran", icon: "calendar" },
+      { label: "Izin Berlayar", href: "/izin-berlayar", icon: "check" },
+      { label: "Laporan Tangkapan", href: "/laporan-tangkapan", icon: "file" },
       { label: "Isi BBM", href: "/dashboard#isi-bbm", icon: "drop" },
     ],
   },
   {
     heading: "DATA MASTER",
     items: [
-      { label: "Data Kapal", href: "/dashboard#radar-kapal", icon: "ship" },
+      { label: "Data Kapal", href: "/data-kapal", icon: "ship" },
       { label: "Mercusuar Apung", href: "/dashboard#mercusuar-apung", icon: "beacon" },
     ],
   },

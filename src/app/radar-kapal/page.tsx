@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { AdminShell } from "@/components/admin-shell";
 import { OceanicEmblem, OceanicWordmark } from "@/components/brand-assets";
+import { findVesselIdByName } from "@/components/vessel-data";
 
 interface BuoyRadarItem {
   id: string;
@@ -206,7 +207,7 @@ function SailboatIcon({ className }: { className?: string }) {
 export default function RadarKapalPage() {
   const [ships] = useState<ShipRadarItem[]>(INITIAL_SHIPS);
   const [buoys, setBuoys] = useState<BuoyRadarItem[]>(INITIAL_BUOYS);
-  const [events, setEvents] = useState<RadarEventItem[]>(INITIAL_EVENTS);
+  const events = INITIAL_EVENTS;
 
   const [rangeKm, setRangeKm] = useState<(typeof RANGE_OPTIONS)[number]>(50);
   const [layers, setLayers] = useState({
@@ -314,21 +315,6 @@ export default function RadarKapalPage() {
     } finally {
       setTimeout(() => setReloading(false), 350);
     }
-  }
-
-  function handleAdvanceSos() {
-    const nextIdx = Math.min(SOS_STEPS.length - 1, sosStepIdx + 1);
-    setSosStepIdx(nextIdx);
-    const label = SOS_STEPS[nextIdx];
-    setEvents((prev) => [
-      {
-        time: "19.19",
-        text: `Status SOS KM Samudra Jaya diperbarui ke: ${label}`,
-        sos: nextIdx < 3,
-      },
-      ...prev,
-    ]);
-    flashNotice(`Status penanganan SOS KM Samudra Jaya: ${label}.`);
   }
 
   const detectedContacts = useMemo(() => {
@@ -815,13 +801,12 @@ export default function RadarKapalPage() {
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={handleAdvanceSos}
-                    className="h-[34px] rounded-[8px] bg-[#DC2626] hover:bg-[#B91C1C] text-white text-[11.5px] font-semibold transition-colors"
+                  <Link
+                    href="/sos-insiden/INS-0128"
+                    className="h-[34px] rounded-[8px] bg-[#DC2626] hover:bg-[#B91C1C] text-white text-[11.5px] font-semibold inline-flex items-center justify-center transition-colors"
                   >
                     Tangani Insiden
-                  </button>
+                  </Link>
                   <button
                     type="button"
                     onClick={() =>
@@ -1009,26 +994,19 @@ export default function RadarKapalPage() {
                       <td className="py-3 pl-3 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-2">
                           {s.sos && (
-                            <button
-                              type="button"
-                              onClick={handleAdvanceSos}
-                              className="h-[28px] px-3 rounded-[7px] bg-[#DC2626] hover:bg-[#B91C1C] text-white text-[11px] font-semibold transition-colors"
+                            <Link
+                              href="/sos-insiden/INS-0128"
+                              className="h-[28px] px-3 rounded-[7px] bg-[#DC2626] hover:bg-[#B91C1C] text-white text-[11px] font-semibold inline-flex items-center transition-colors"
                             >
                               Tangani
-                            </button>
+                            </Link>
                           )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSelectedContact(s.name);
-                              flashNotice(
-                                `Fokus radar pada ${s.name} (${s.position}, ${s.speed}).`
-                              );
-                            }}
-                            className="h-[28px] px-3 rounded-[7px] bg-[#1668E3] hover:bg-[#1254B8] text-white text-[11px] font-semibold transition-colors"
+                          <Link
+                            href={`/data-kapal/${findVesselIdByName(s.name)}`}
+                            className="h-[28px] px-3 rounded-[7px] bg-[#1668E3] hover:bg-[#1254B8] text-white text-[11px] font-semibold inline-flex items-center transition-colors"
                           >
                             Detail Kapal
-                          </button>
+                          </Link>
                         </div>
                       </td>
                     </tr>
@@ -1564,13 +1542,13 @@ export default function RadarKapalPage() {
 
             {/* Bottom Action Buttons */}
             <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={handleAdvanceSos}
-                className="h-9 rounded-[9px] bg-[#DC2626] hover:bg-[#B91C1C] text-white text-[11.5px] font-semibold transition-colors"
+              <Link
+                href="/sos-insiden/INS-0128"
+                onClick={() => setIsFullscreen(false)}
+                className="h-9 rounded-[9px] bg-[#DC2626] hover:bg-[#B91C1C] text-white text-[11.5px] font-semibold inline-flex items-center justify-center transition-colors"
               >
                 Tangani Insiden
-              </button>
+              </Link>
               <button
                 type="button"
                 onClick={() =>

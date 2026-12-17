@@ -697,20 +697,21 @@ export default function DashboardPage() {
               </div>
 
               {/* Exact /ui/Radar.png background reticle + interactive SVG sweep and markers */}
-              <div className="relative w-full h-full pr-0 lg:pr-[240px]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/ui/Radar.png"
-                  alt="Reticle Radar Kapal"
-                  className="pointer-events-none select-none absolute inset-0 w-full h-full object-contain opacity-45"
-                />
+              <div className="w-full h-full pr-0 lg:pr-[240px]">
+                <div className="relative w-full h-full">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/ui/Radar.png"
+                    alt="Reticle Radar Kapal"
+                    className="pointer-events-none select-none absolute inset-0 w-full h-full object-contain opacity-45"
+                  />
 
-                <svg
-                  viewBox="0 0 800 420"
-                  className="w-full h-full relative z-10"
-                  role="img"
-                  aria-label="Radar pemantauan kapal dan mercusuar apung Cilacap"
-                >
+                  <svg
+                    viewBox="0 0 800 420"
+                    className="w-full h-full relative z-10"
+                    role="img"
+                    aria-label="Radar pemantauan kapal dan mercusuar apung Cilacap"
+                  >
                   <defs>
                     <linearGradient id="radar-cone" x1="50%" y1="50%" x2="80%" y2="0%">
                       <stop offset="0%" stopColor="#38BDF8" stopOpacity="0.28" />
@@ -858,7 +859,8 @@ export default function DashboardPage() {
                       </g>
                     );
                   })}
-                </svg>
+                  </svg>
+                </div>
               </div>
 
               {/* Right DAFTAR TERPANTAU (8) overlay panel */}
@@ -1270,12 +1272,12 @@ export default function DashboardPage() {
                   <span className="px-2.5 py-0.5 rounded-full bg-[#EFF6FF] text-[#1668E3] text-[10.5px] font-semibold">
                     {waitingPermitsCount} menunggu
                   </span>
-                  <button
-                    type="button"
+                  <Link
+                    href="/izin-berlayar"
                     className="text-[11.5px] font-semibold text-[#1668E3] hover:underline"
                   >
                     Buka Izin Berlayar
-                  </button>
+                  </Link>
                 </div>
               </div>
 
@@ -1356,12 +1358,12 @@ export default function DashboardPage() {
                   <span className="px-2.5 py-0.5 rounded-full bg-[#EFF6FF] text-[#1668E3] text-[10.5px] font-semibold">
                     7 hari ini
                   </span>
-                  <button
-                    type="button"
+                  <Link
+                    href="/laporan-tangkapan"
                     className="text-[11.5px] font-semibold text-[#1668E3] hover:underline"
                   >
                     Buka Laporan
-                  </button>
+                  </Link>
                 </div>
               </div>
 
@@ -1830,12 +1832,12 @@ export default function DashboardPage() {
                 <h3 className="text-[14.5px] font-bold text-[#0F172A]">
                   Log Aktivitas
                 </h3>
-                <button
-                  type="button"
+                <Link
+                  href="/sos-insiden"
                   className="text-[11.5px] font-semibold text-[#1668E3] hover:underline"
                 >
                   Lihat Semua
-                </button>
+                </Link>
               </div>
 
               <div className="overflow-x-auto">
@@ -1877,12 +1879,12 @@ export default function DashboardPage() {
                   <h3 className="text-[14.5px] font-bold text-[#0F172A]">
                     Pengguna Aktif
                   </h3>
-                  <button
-                    type="button"
+                  <Link
+                    href="/manajemen-akun"
                     className="text-[11.5px] font-semibold text-[#1668E3] hover:underline"
                   >
                     Lihat Semua
-                  </button>
+                  </Link>
                 </div>
 
                 <div className="space-y-4">

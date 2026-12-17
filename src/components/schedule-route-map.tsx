@@ -358,3 +358,5 @@ export function ScheduleRouteMap({
     </svg>
   );
 }
+
+export { ShipIllustration } from "./ship-illustration";

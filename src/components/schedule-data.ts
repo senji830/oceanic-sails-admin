@@ -647,7 +647,7 @@ export const INITIAL_SCHEDULES: ScheduleItem[] = [
     totalPlannedCost: 2450000,
     breakEvenKg: 83,
     completedResult: {
-      reportCode: "LTK-0030",
+      reportCode: "LTK-0031",
       netCatchKg: 221,
       catchValue: 6020000,
       taxAmount: 150500,

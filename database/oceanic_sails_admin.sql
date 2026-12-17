@@ -59,7 +59,7 @@ CREATE TABLE IF NOT EXISTS `vessels` (
 -- 4. Akun Nahkoda & Kru (Manajemen Akun + Profil Lengkap KTP & Penugasan)
 CREATE TABLE IF NOT EXISTS `crew_accounts` (
   `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
-  `account_code` VARCHAR(20) NOT NULL,
+  `account_code` CHAR(20) NOT NULL,
   `initials` VARCHAR(4) NOT NULL,
   `full_name` VARCHAR(100) NOT NULL,
   `role` ENUM('Nahkoda', 'Kru') NOT NULL,
