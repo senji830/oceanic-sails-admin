@@ -22,11 +22,13 @@ export async function proxy(request: NextRequest) {
   const token = request.cookies.get(SESSION_COOKIE_NAME)?.value ?? "";
 
   let admin = null;
+  let lookupFailed = false;
   if (token) {
     try {
       admin = await getAdminBySessionToken(token);
     } catch {
-      // Database tidak tersedia: perlakukan sebagai belum terautentikasi (fail closed).
+      // Database sementara tidak tersedia: bedakan dari token yang benar-benar tidak valid.
+      lookupFailed = true;
       admin = null;
     }
   }
@@ -45,6 +47,22 @@ export async function proxy(request: NextRequest) {
   }
 
   if (!admin) {
+    // Bila cookie ada tetapi database gagal dihubungi, jangan tendang user ke /login
+    // saat refresh halaman. Guard API tetap memvalidasi sesi begitu database pulih.
+    if (token && lookupFailed) {
+      if (isApiPath(pathname)) {
+        return NextResponse.json(
+          {
+            ok: false,
+            error:
+              "Database tidak dapat dihubungi. Sesi belum dapat diverifikasi.",
+          },
+          { status: 503 }
+        );
+      }
+      return NextResponse.next();
+    }
+
     if (isApiPath(pathname)) {
       const response = NextResponse.json(
         {

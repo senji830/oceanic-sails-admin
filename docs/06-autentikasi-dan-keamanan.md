@@ -71,7 +71,7 @@ Sejak 2026-12-18, akses tanpa login sudah diblokir di dua lapis:
    - Path publik (`PUBLIC_PATHS`): `/`, `/login`, `/api/health`, `/api/auth/login`, `/api/auth/logout`, `/api/auth/me`.
    - Belum login valid: halaman -> `307` redirect ke `/login`; path `/api/*` -> `401` JSON `{ ok: false, error: "Tidak terautentikasi. Silakan login terlebih dahulu." }`. Cookie yang tidak valid dihapus.
    - Sudah login valid dan membuka `/` atau `/login` -> redirect ke `/dashboard`.
-   - Jika database gagal dihubungi saat validasi, proxy bersikap fail closed (dianggap belum login).
+   - Jika database gagal dihubungi saat validasi: request halaman dengan cookie tetap dilanjutkan (tidak menendang pengguna yang sudah login ke `/login` saat refresh), sedangkan request API dibalas `503` JSON `{ ok: false, error: "Database tidak dapat dihubungi. Sesi belum dapat diverifikasi." }` sampai database pulih. Guard di Route Handler tetap menjadi lapis validasi data.
 2. **Guard di Route Handler** (`src/lib/api-auth.ts`): handler terproteksi memanggil `getAuthenticatedAdmin()` dan mengembalikan `unauthorizedResponse()` (401) bila sesi tidak valid. Ini menjaga data tetap aman walau proxy dilewati.
 
 ## Catatan Keamanan (Kondisi Saat Ini)

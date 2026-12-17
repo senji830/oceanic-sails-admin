@@ -84,6 +84,9 @@ Request (halaman / API)
       -> belum login:
            - halaman -> redirect 307 ke /login
            - API -> 401 JSON { ok: false, error: "Tidak terautentikasi..." }
+      -> database gagal dihubungi saat validasi:
+           - halaman dengan cookie -> lanjut (tidak redirect ke /login)
+           - API -> 503 JSON (sesi belum dapat diverifikasi)
       -> sudah login valid:
            - "/" atau "/login" -> redirect ke /dashboard
            - lanjut ke halaman / Route Handler

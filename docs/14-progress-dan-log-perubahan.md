@@ -61,6 +61,14 @@ Legenda status: **Selesai** (UI + API + MySQL berfungsi), **Parsial** (sebagian 
 
 ## Log Perubahan
 
+### 2026-12-18 - Refresh Dashboard Tidak Terlempar ke Login Saat Database Gangguan
+
+- Menyesuaikan `src/proxy.ts`: bila cookie `os_session` ada tetapi validasi ke database gagal karena koneksi database bermasalah, request halaman tetap dilanjutkan (tidak redirect ke `/login` saat refresh) dan request API dibalas `503` JSON; token yang benar-benar tidak valid tetap dihapus dan ditolak (`307` halaman / `401` API).
+- Mencatat penyebab insiden: MySQL Laragon menerima `SHUTDOWN` dari user `root` (log `C:\laragon\data\mysql-8.4\mysqld.log`), lalu dinyalakan kembali; `/api/health` kembali `ok: true`.
+- Memperbarui `docs/03-arsitektur-aplikasi.md` dan `docs/06-autentikasi-dan-keamanan.md` sesuai perilaku baru.
+- Berkas diubah: `src/proxy.ts`, `docs/03-arsitektur-aplikasi.md`, `docs/06-autentikasi-dan-keamanan.md`, `docs/14-progress-dan-log-perubahan.md`.
+- Status verifikasi: `npx tsc --noEmit` dan uji HTTP lokal/tunnel.
+
 ### 2026-12-18 - Guard Sesi Rute dan API (Wajib Login)
 
 - Menambahkan `src/proxy.ts` (Proxy Next.js 16) yang memvalidasi cookie `os_session` ke database untuk semua request; halaman non-publik tanpa sesi valid diarahkan `307` ke `/login`, endpoint API non-publik mengembalikan `401`, pengguna login valid yang membuka `/` atau `/login` diarahkan ke `/dashboard`, dan cookie tidak valid dihapus. Path publik: `/`, `/login`, `/api/health`, `/api/auth/login`, `/api/auth/logout`, `/api/auth/me`; matcher mengecualikan `_next/`, `ui/`, `favicon.ico`, dan gambar/ikon.
