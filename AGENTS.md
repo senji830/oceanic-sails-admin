@@ -12,6 +12,25 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 Web dashboard administrasi pelabuhan perikanan **Oceanic Sails** (Bahasa Indonesia) dibangun dengan **Next.js 16.4.6** (App Router + Turbopack + `cacheComponents: true`), **React 19.3.0**, **TypeScript**, **Tailwind CSS v4**, dan **MySQL 8.4.3 (Laragon)** via `mysql2`.
 
+## Dokumentasi Wajib (Mulai di Sini)
+
+Seluruh dokumentasi teknis proyek berada di folder **`docs/`**. Sebelum mengubah kode, baca minimal:
+
+- `docs/README.md` - indeks dan peta seluruh dokumen.
+- `docs/03-arsitektur-aplikasi.md` - arsitektur dan alur data.
+- `docs/11-konvensi-pengembangan.md` - aturan Next.js 16 / React 19 dan batasan desain.
+- `docs/13-panduan-handover-ai.md` - panduan handover untuk AI.
+- `docs/14-progress-dan-log-perubahan.md` - status progres fitur, kesegaran dokumentasi, dan log perubahan hidup.
+
+Aturan dokumentasi yang mengikat:
+
+1. **Setiap perubahan kode wajib memperbarui dokumen `docs/` yang relevan** (arsitektur, rute/halaman, API, skema database, dependensi/env, keamanan, UI/motion, konvensi) agar dokumentasi tidak usang.
+2. **Setiap perubahan wajib menambah entri di Log Perubahan `docs/14-progress-dan-log-perubahan.md`** dan memperbarui matriks progres di dokumen tersebut bila status fitur/implementasi berubah.
+3. Jika menemukan dokumentasi yang sudah tidak sesuai dengan kode (usang), perbaiki dokumennya dan catat sebagai `sinkronisasi dokumentasi` di log perubahan.
+4. Peta "jenis perubahan -> dokumen yang wajib diperbarui" ada di `docs/14-progress-dan-log-perubahan.md`; ikuti peta tersebut.
+5. Saat handover ke AI/developer lain, `docs/14-progress-dan-log-perubahan.md` adalah sumber utama untuk melacak progres dan perubahan terakhir.
+6. Jangan menghapus rujukan ke folder `docs/` ini dari `AGENTS.md`.
+
 ## Commands & Environment
 
 - **Development**: `npm run dev` (berjalan di `http://localhost:3000`)
@@ -124,3 +143,5 @@ Web dashboard administrasi pelabuhan perikanan **Oceanic Sails** (Bahasa Indones
 - Untuk Route Handler dinamis (seperti `src/app/api/accounts/[id]/route.ts`), gunakan tipe `RouteContext<"/api/accounts/[id]">` dan `await ctx.params`.
 - Hindari memanggil helper async yang langsung memicu `setState` di dalam `useEffect` (aturan `react-hooks/set-state-in-effect` React 19); gunakan pola `fetch(...).then(...)` dengan cleanup flag `active = false`.
 - Pastikan tidak ada karakter em dash pada teks UI di `src/`.
+- **Guard sesi**: `src/proxy.ts` melindungi semua halaman dan API non-publik (cookie `os_session` divalidasi ke database); pengguna yang sudah login valid dan membuka `/` atau `/login` diarahkan ke `/dashboard`. Endpoint publik hanya yang terdaftar di `PUBLIC_PATHS` (`/`, `/login`, `/api/health`, `/api/auth/login`, `/api/auth/logout`, `/api/auth/me`). Setiap Route Handler terproteksi wajib memanggil `getAuthenticatedAdmin()` dan mengembalikan `unauthorizedResponse()` dari `src/lib/api-auth.ts`.
+- **Dokumentasi & Progress**: setiap perubahan wajib memperbarui dokumen terkait di `docs/` dan menambah entri di `docs/14-progress-dan-log-perubahan.md` (lihat bagian "Dokumentasi Wajib" di atas).

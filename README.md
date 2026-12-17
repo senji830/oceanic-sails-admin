@@ -103,4 +103,5 @@ Dashboard web administrasi pelabuhan perikanan **Oceanic Sails** dibangun dengan
 
 ## Dokumentasi Lengkap
 
-Untuk detail arsitektur, skema 12 tabel MySQL, dan daftar endpoint API, lihat [dokumentasi.md](./dokumentasi.md).
+- **Dokumentasi modular (arsitektur, tech stack, skema database, API, panduan handover AI):** [docs/README.md](./docs/README.md)
+- **Dokumentasi ringkas:** [dokumentasi.md](./dokumentasi.md)

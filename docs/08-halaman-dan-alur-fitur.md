@@ -1,0 +1,210 @@
+# 08 - Halaman dan Alur Fitur
+
+Semua rute berada di bawah `src/app/`. Halaman admin dibungkus `AdminShell` dengan prop `title`, `activeHref`, dan `dateTimeText` (nilai tanggal statis, mis. `"Jumat, 11 Desember 2026 · 14.25"`).
+
+## Daftar Rute
+
+| Rute | Berkas | Tipe | Sumber data | Menu aktif |
+| --- | --- | --- | --- | --- |
+| `/` | `app/page.tsx` | Server (render LoginScreen) | API auth | - |
+| `/login` | `app/login/page.tsx` | Server (render LoginScreen) | API auth | - |
+| `/dashboard` | `app/dashboard/page.tsx` | Client | `/api/dashboard` + fallback | `/dashboard` |
+| `/manajemen-akun` | `app/manajemen-akun/page.tsx` | Client | `/api/accounts` | `/manajemen-akun` |
+| `/manajemen-akun/tambah` | `app/manajemen-akun/tambah/page.tsx` | Server (render AccountForm) | `/api/accounts` | - |
+| `/manajemen-akun/[id]` | `app/manajemen-akun/[id]/page.tsx` | Client + Suspense | `/api/accounts/[id]` | `/manajemen-akun` |
+| `/manajemen-akun/[id]/edit` | `app/manajemen-akun/[id]/edit/page.tsx` | Client + Suspense | `/api/accounts/[id]` | `/manajemen-akun` |
+| `/manajemen-akun/[id]/berhasil` | `app/manajemen-akun/[id]/berhasil/page.tsx` | Client + Suspense | `/api/accounts/[id]` | `/manajemen-akun` |
+| `/radar-kapal` | `app/radar-kapal/page.tsx` | Client | Lokal + `/api/dashboard` (buoys) | `/radar-kapal` |
+| `/live-maps` | `app/live-maps/page.tsx` | Client | `live-maps-data.ts` | `/live-maps` |
+| `/sos-insiden` | `app/sos-insiden/page.tsx` | Client | `sos-data.ts` | `/sos-insiden` |
+| `/sos-insiden/[id]` | `app/sos-insiden/[id]/page.tsx` | Client + Suspense | `sos-data.ts` | `/sos-insiden` |
+| `/sos-insiden/[id]/kirim-bantuan` | `app/sos-insiden/[id]/kirim-bantuan/page.tsx` | Client + Suspense | `sos-data.ts` | `/sos-insiden` |
+| `/manage-pelayaran` | `app/manage-pelayaran/page.tsx` | Client | `schedule-data.ts` | `/manage-pelayaran` |
+| `/manage-pelayaran/buat` | `app/manage-pelayaran/buat/page.tsx` | Client | `schedule-data.ts` | `/manage-pelayaran` |
+| `/manage-pelayaran/[id]` | `app/manage-pelayaran/[id]/page.tsx` | Client + Suspense | `schedule-data.ts` | `/manage-pelayaran` |
+| `/manage-pelayaran/[id]/kirim` | `app/manage-pelayaran/[id]/kirim/page.tsx` | Client + Suspense | `schedule-data.ts` | `/manage-pelayaran` |
+| `/izin-berlayar` | `app/izin-berlayar/page.tsx` | Client | `permit-data.ts` | `/izin-berlayar` |
+| `/izin-berlayar/[id]` | `app/izin-berlayar/[id]/page.tsx` | Client + Suspense | `permit-data.ts` | `/izin-berlayar` |
+| `/izin-berlayar/[id]/disetujui` | `app/izin-berlayar/[id]/disetujui/page.tsx` | Client + Suspense | `permit-data.ts` | `/izin-berlayar` |
+| `/laporan-tangkapan` | `app/laporan-tangkapan/page.tsx` | Client | `catch-report-data.ts` | `/laporan-tangkapan` |
+| `/laporan-tangkapan/[id]` | `app/laporan-tangkapan/[id]/page.tsx` | Client + Suspense | `catch-report-data.ts` | `/laporan-tangkapan` |
+| `/laporan-tangkapan/[id]/perhitungan` | `app/laporan-tangkapan/[id]/perhitungan/page.tsx` | Client + Suspense | `catch-report-data.ts` | `/laporan-tangkapan` |
+| `/data-kapal` | `app/data-kapal/page.tsx` | Client | `vessel-data.ts` | `/data-kapal` |
+| `/data-kapal/tambah` | `app/data-kapal/tambah/page.tsx` | Server (render VesselForm) | `vessel-data.ts` | - |
+| `/data-kapal/[id]` | `app/data-kapal/[id]/page.tsx` | Client + Suspense | `vessel-data.ts` | `/data-kapal` |
+| `/data-kapal/[id]/edit` | `app/data-kapal/[id]/edit/page.tsx` | Client + Suspense | `vessel-data.ts` | `/data-kapal` |
+
+## Navigasi Sidebar (`NAV_GROUPS` di `admin-shell.tsx`)
+
+| Grup | Item | Href | Catatan |
+| --- | --- | --- | --- |
+| UTAMA | Dashboard | `/dashboard` | - |
+| UTAMA | Manajemen Akun | `/manajemen-akun` | - |
+| MONITORING | Radar Kapal | `/radar-kapal` | - |
+| MONITORING | Live Maps | `/live-maps` | - |
+| MONITORING | SOS dan Insiden | `/sos-insiden` | - |
+| PELAYARAN | Manajemen Pelayaran | `/manage-pelayaran` | - |
+| PELAYARAN | Izin Berlayar | `/izin-berlayar` | - |
+| PELAYARAN | Laporan Tangkapan | `/laporan-tangkapan` | - |
+| PELAYARAN | Isi BBM | `/dashboard#isi-bbm` | Anchor sementara di Dashboard |
+| DATA MASTER | Data Kapal | `/data-kapal` | - |
+| DATA MASTER | Mercusuar Apung | `/dashboard#mercusuar-apung` | Anchor sementara di Dashboard |
+| KEUANGAN | Modal Operasional | `/dashboard#keuangan` | Anchor sementara |
+| KEUANGAN | Laporan Keuangan | `/dashboard#keuangan` | Anchor sementara |
+| SISTEM | Pengaturan | `/dashboard#aktivitas` | Anchor sementara |
+
+Item dengan hash tidak punya halaman khusus dan `activeHref` tidak pernah sama dengan href ber-hash sehingga tidak pernah tersorot aktif. Sesuai `AGENTS.md`, setiap halaman baru wajib memperbarui `NAV_GROUPS` dan union type `activeHref`.
+
+## Detail Halaman
+
+### 1. Login (`/`, `/login`)
+
+- `src/components/login-screen.tsx`.
+- Guard di `src/proxy.ts`: pengunjung yang belum punya sesi valid diarahkan ke `/login` saat membuka rute admin mana pun; pengunjung yang sudah login valid dan membuka `/` atau `/login` langsung diarahkan ke `/dashboard`.
+- Layout desktop proporsional Figma `1920x1200` dengan variabel CSS `--s = min(100vw/1920, 100vh/1200)`; ada versi mobile terpisah.
+- Panel kiri: `OceanicEmblem` putih, `OceanicWordmark` putih, latar `/ui/batik-login.png` opacity 10%, judul "SISTEM MANAJEMEN PELABUHAN PERIKANAN".
+- Form kanan: ID Admin, Kata Sandi (toggle tampil), Ingat saya, tombol masuk, info "Lupa kata sandi?" (notice lokal).
+- Submit ke `/api/auth/login`, error ditampilkan inline, sukses redirect `/dashboard`.
+- Belum ada redirect otomatis bila sudah login.
+
+### 2. Dashboard (`/dashboard`)
+
+- `src/app/dashboard/page.tsx` (komponen klien besar).
+- Bagian utama:
+  - Kartu "Perlu Perhatian Segera": SOS Aktif (45%) + Prakiraan Cuaca & Tinggi Gelombang (55%).
+  - 4 kartu KPI sparkline: Kapal Berlayar, Menunggu Izin, Laporan Masuk, Mercusuar Apung.
+  - Status 5 mercusuar apung (`MA-01`..`MA-05`) dari DB.
+  - Radar Kapal mini interaktif dan Live Maps mini dengan toggle layer (Kapal, Rute, Zona, Cuaca).
+  - Tabel Izin Berlayar Menunggu, Laporan Tangkapan Masuk, Isi BBM di Pelabuhan Lain; tombol verifikasi memanggil `PATCH /api/dashboard`.
+  - Statistik Tangkapan (toggle 7 hari / 30 hari / 3 bulan) dan Ringkasan Keuangan (bulanan / 3 bulan / tahunan) berbasis data tampilan lokal.
+  - Log Aktivitas (64%) dari DB dan Pengguna Aktif (36%).
+- Saat mount: `GET /api/dashboard`; bila gagal tetap memakai konstanta lokal `BUOYS`, `RADAR_SHIPS`, `IZIN_ROWS`, `TANGKAPAN_ROWS`, `BBM_ROWS`, `LOG_ROWS`.
+
+### 3. Manajemen Akun (`/manajemen-akun`)
+
+- `src/app/manajemen-akun/page.tsx`.
+- 4 KPI: Total Akun, Nahkoda, Kru, Belum Ganti Kata Sandi.
+- Pencarian (nama/ID/kapal), filter dropdown (Peran, Kapal, Status), tab cepat (Semua, Nahkoda, Kru, Nonaktif), pagination 8 baris/halaman, Ekspor CSV di browser.
+- Sumber: `GET /api/accounts`; aksi baris memanggil `PATCH /api/accounts/[id]` untuk reset sandi dan toggle status; tautan ke detail/edit.
+- Ekspor CSV: `manajemen-akun-oceanic-sails.csv`.
+
+### 4. Tambah Akun (`/manajemen-akun/tambah`)
+
+- `AccountForm` mode `create`.
+- Bagian: Peran & Akun (kartu radio Nahkoda/Kru, kode akun otomatis dari `nextCodes`), Data KTP (simulasi OCR, 9 kolom, indikator verifikasi), Kontak & Kontak Darurat, Penugasan Kapal, Dokumen & Sertifikat (5 default + tambah sertifikat), Keamanan Login (generator kata sandi awal), panel kanan (foto diri simulasi, pratinjau kartu akun, kelengkapan data, panduan).
+- Saat mount memanggil `GET /api/accounts` untuk daftar kapal dan `nextCodes`.
+- Submit `POST /api/accounts`; sukses redirect ke `/manajemen-akun/[id]/berhasil` (atau `/manajemen-akun` bila dikonfigurasi).
+
+### 5. Akun Berhasil Dibuat (`/manajemen-akun/[id]/berhasil`)
+
+- `useParams` -> fetch `GET /api/accounts/[id]`.
+- Banner konfirmasi, ringkasan akun, tampil/salin kata sandi awal, status pengiriman 5 tahap, panel Kirim ke Email dengan pratinjau email berlogo, cetak slip (`window.print()`), tombol Kirim Nanti dan Kirim Email -> `PATCH /api/accounts/[id]` `{ action: "send_email", email }`.
+
+### 6. Detail Akun (`/manajemen-akun/[id]`)
+
+- Fetch `GET /api/accounts/[id]`.
+- Header profil, badge peran/status, 3 metrik (Pelayaran selesai, Login terakhir, Kelengkapan data), tombol Reset Kata Sandi, Kirim Ulang Email, Nonaktifkan/Aktifkan, Edit Akun.
+- 5 tab: Ringkasan, Data Diri, Dokumen, Riwayat Pelayaran, Log Aktivitas.
+- Aksi memakai `PATCH /api/accounts/[id]`.
+
+### 7. Edit Akun (`/manajemen-akun/[id]/edit`)
+
+- Fetch akun + vessels, lalu `AccountForm` mode `edit` (No. ID akun tetap).
+- Bagian Akses & Keamanan (reset sandi, kirim ulang email, toggle aktif), Informasi Akun, Nonaktifkan Akun.
+- Submit `PATCH /api/accounts/[id]` `{ action: "edit", ..., documents }`.
+
+### 8. Radar Kapal (`/radar-kapal`)
+
+- Data lokal `INITIAL_SHIPS`, `INITIAL_BUOYS`, `INITIAL_EVENTS`; sinkronisasi `buoys` dari `GET /api/dashboard`.
+- Mode normal: kanvas radar SVG dengan sapuan berputar, filter layer (Kapal, Mercusuar, SOS, Jejak), jangkauan 10-100 km, tombol kompas & layar penuh, kartu SOS Aktif (`KM Samudra Jaya`) dengan 4 tahap, daftar Kontak Terdeteksi, tabel Kapal Terpantau, Status Mercusuar Apung, Riwayat Kejadian.
+- Mode layar penuh: HUD mengambang, zoom vertikal, kartu SOS & kontak kanan, keluar via `Escape` dan Fullscreen API.
+- Tautan: ke `/live-maps`, `/sos-insiden`, `/sos-insiden/INS-0128`, detail kapal via `findVesselIdByName` -> `/data-kapal/[id]`, dan `/data-kapal`.
+
+### 9. Live Maps (`/live-maps`)
+
+- Data statis `live-maps-data.ts` + `findVesselIdByName`.
+- 4 tab: Semua, Berlayar, Peringatan, Di Pelabuhan; 5 toggle layer: Batas Wilayah, Zona Bahaya, Rute, Mercusuar, Cuaca.
+- Overview perairan selatan Cilacap (WPPNRI 573), banner peringatan zona bahaya, 4 KPI, grid per kapal, peta peringatan bernomor, panel Pelabuhan Perikanan Cilacap dengan checklist 6 syarat.
+- Mode layar penuh per kapal: switcher 4 kapal, kartu telemetri, cuaca lokasi, riwayat posisi, dan bar Putar ulang jejak (kecepatan 1x/2x/4x, play/pause, slider timeline).
+- Tautan ke `/sos-insiden/INS-0128`, `/data-kapal/[id]`, `/manage-pelayaran/buat` (dari tab Di Pelabuhan), `/radar-kapal`.
+
+### 10. SOS dan Insiden (`/sos-insiden`)
+
+- Data statis `sos-data.ts` (`INITIAL_INCIDENTS`, `DISPATCH_RECIPIENTS`, `formatElapsed`).
+- 4 tab: Semua, Aktif, Dalam Penanganan, Selesai; hero banner SOS AKTIF & HILANG KONTAK dengan timer berjalan; 4 KPI; tabel Riwayat Insiden dengan filter jenis, periode, pencarian, paginasi; Ekspor CSV (`laporan-sos-insiden-<tab>.csv`); panel Saran Tindakan / Yang Sedang Berjalan.
+- Detail `/sos-insiden/[id]`: Status Penanganan 4 tahap interaktif dengan timer, 3 aksi penanganan, formulir catatan & penutupan, bantuan terdekat, mini-map posisi, kondisi lokasi, cetak laporan, Log Insiden live (entri bertambah saat aksi).
+- `/sos-insiden/[id]/kirim-bantuan`: Peta Bantuan SVG beranimasi rute, pemilihan penerima (KM Bahari 07, KM Mutiara, Tim SAR, Patroli Pelabuhan), pesan otomatis yang bisa diedit, 3 toggle lampiran (posisi, cuaca, kontak), tombol kirim -> kembali ke detail dengan banner.
+
+### 11. Manajemen Pelayaran (`/manage-pelayaran`)
+
+- Data statis `schedule-data.ts` (`INITIAL_SCHEDULES`, `CALENDAR_DAYS`, opsi kapal/nahkoda/kru/zona, `EMAIL_RECIPIENTS_DRAFT`).
+- 3 tampilan: Tabel, Kalender 14 Hari, Per Kapal; filter kapal; Ekspor CSV (`manajemen-pelayaran.csv`); tautan detail, ubah, kirim.
+- `/manage-pelayaran/buat`: wizard 4 langkah (Kapal & Rute, Personel, Perbekalan, Ringkasan), kalkulator modal perbekalan (kru & kapal), peta rute `ScheduleRouteMap`, ilustrasi `TrawlerBoatSvg`.
+- `/manage-pelayaran/[id]`: detail jadwal, konfirmasi kru, kesiapan berlayar, modal & perbekalan, hasil pelayaran; tautan ke laporan tangkapan saat selesai.
+- `/manage-pelayaran/[id]/kirim`: pratinjau email penugasan (tab nahkoda/kru), toggle sertakan peta, auto remind, subjek, deadline, pratinjau surat lengkap; kirim -> kembali ke detail.
+
+### 12. Izin Berlayar (`/izin-berlayar`)
+
+- Data statis `permit-data.ts` (`INITIAL_PERMITS`, syarat, awak, QR).
+- 4 KPI, kartu Perlu Diputuskan, Riwayat Pengajuan + Ekspor CSV (`riwayat-izin-berlayar.csv`).
+- `/izin-berlayar/[id]`: ringkasan, 6 syarat, susunan awak, rute, keputusan admin; setujui -> `/izin-berlayar/[id]/disetujui`.
+- `/izin-berlayar/[id]/disetujui`: izin disetujui, QR Laik Laut, pratinjau aplikasi Nahkoda.
+
+### 13. Laporan Tangkapan (`/laporan-tangkapan`)
+
+- Data statis `catch-report-data.ts` (`INITIAL_CATCH_REPORTS`, `MONTHLY_COMPOSITION`, scan tangki, rekap jenis ikan, tarif).
+- 4 KPI, Komposisi Bulan Ini, daftar laporan, Ekspor CSV (`laporan-tangkapan.csv`).
+- `/laporan-tangkapan/[id]`: ringkasan, 5 tangki AI Scan, rekap jenis ikan, pengesahan nahkoda; verifikasi mengubah status lokal -> tautan perhitungan.
+- `/laporan-tangkapan/[id]/perhitungan`: kalkulator pajak & retribusi interaktif, input Harga Jual Final, kalkulasi otomatis, tombol Finalkan Perhitungan.
+
+### 14. Data Kapal (`/data-kapal`)
+
+- Data statis `vessel-data.ts` (`INITIAL_VESSELS` 6 kapal `GT-15-0298`..`GT-30-0556`, dokumen, pelacak, riwayat, awak; helper `findVesselById`, `findVesselIdByName`, `formatDecimalId`).
+- 4 KPI, pencarian & filter (jenis kapal, alat tangkap, status), tampilan Kartu & Tabel, Ekspor CSV (`data-kapal-oceanic-sails.csv`), aksi detail/edit.
+- `/data-kapal/tambah` & `/[id]/edit`: `VesselForm` mode `create`/`edit` dengan 7 bagian, pratinjau kartu & kelengkapan data live; submit hanya toast dan redirect ke `/data-kapal/[id]` (tidak menyimpan ke database).
+- `/data-kapal/[id]`: detail 6 tab (Ringkasan, Spesifikasi Teknis, Dokumen dan Izin, Perangkat Pelacak, Riwayat Pelayaran, Awak) + tautan ke pelayaran, akun, live maps, radar.
+
+## Peta Alur Navigasi
+
+```text
+Login (/, /login) ──sukses──> /dashboard
+
+/dashboard
+ ├── SOS ──> /sos-insiden/INS-0128, /radar-kapal
+ ├── Buka Izin Berlayar ──> /izin-berlayar
+ ├── Buka Laporan ──> /laporan-tangkapan
+ ├── Log Aktivitas (Lihat Semua) ──> /sos-insiden
+ └── Pengguna Aktif (Lihat Semua) ──> /manajemen-akun
+
+/manajemen-akun ──> /tambah ──> /[id]/berhasil ──> /[id] <──> /[id]/edit
+
+/radar-kapal <──> /live-maps <──> /sos-insiden/INS-0128
+/radar-kapal & /live-maps ──Tangani Insiden──> /sos-insiden/INS-0128
+/live-maps (Di Pelabuhan) ──Jadwalkan Pelayaran──> /manage-pelayaran/buat
+/live-maps ──Detail Kapal──> /data-kapal/[id]
+
+/sos-insiden ──> /sos-insiden/[id] ──> /sos-insiden/[id]/kirim-bantuan
+
+/manage-pelayaran ──> /manage-pelayaran/buat ──> /manage-pelayaran/[id]/kirim
+                 └──> /manage-pelayaran/[id] ──(selesai)──> /laporan-tangkapan/[reportCode]
+                                                                  └──> /laporan-tangkapan/[reportCode]/perhitungan
+
+/izin-berlayar ──> /izin-berlayar/[id] ──setujui──> /izin-berlayar/[id]/disetujui
+
+/laporan-tangkapan ──> /laporan-tangkapan/[id] ──verifikasi──> /laporan-tangkapan/[id]/perhitungan
+
+/data-kapal (Kartu/Tabel) ──> /data-kapal/tambah
+                           └──> /data-kapal/[id] <──> /data-kapal/[id]/edit
+/data-kapal/[id] ──> /manage-pelayaran/buat, /manage-pelayaran/[id],
+                    /manajemen-akun, /live-maps, /radar-kapal
+```
+
+## Aturan Penyesuaian Alur
+
+Saat menambah halaman fitur baru (mis. Isi BBM, Mercusuar Apung, Modal Operasional, Laporan Keuangan, Pengaturan):
+
+1. Perbarui `NAV_GROUPS` dan union type `activeHref` di `src/components/admin-shell.tsx` (ganti anchor `/dashboard#...` dengan rute baru dan samakan label).
+2. Perbarui tombol/tautan di dashboard dan halaman lain yang sebelumnya merujuk anchor atau hanya menampilkan toast.
+3. Jangan biarkan tombol navigasi tanpa `Link` atau handler aksi yang valid.
+4. Pastikan ID entitas lintas modul (`JDW-*`, `IZN-*`, `LTK-*`, `INS-*`) sinkron antar file data dan tautan dinamis memakai field ID dari objek data.
+5. Halaman dinamis baru yang memakai `useParams()` wajib dibungkus `<Suspense fallback={...}>`.
