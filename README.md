@@ -158,3 +158,6 @@ Aplikasi ini dibangun tanpa library UI/peta/grafik pihak ketiga (seluruh peta ma
 - **Dokumentasi teknis modular (arsitektur, tech stack, skema database, API, alur fitur, log perubahan, panduan handover):** [docs/README.md](./docs/README.md)
 - **Dokumentasi ringkas:** [dokumentasi.md](./dokumentasi.md)
 - **Aturan pengembangan & handover AI:** [AGENTS.md](./AGENTS.md)
+
+
+## ini adalah demo
