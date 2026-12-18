@@ -15,7 +15,7 @@ Dokumen ini adalah **catatan hidup** (living document) untuk melacak progres imp
 | Item | Nilai |
 | --- | --- |
 | Terakhir diverifikasi | 2026-12-18 |
-| Diverifikasi terhadap | kode di branch kerja saat pembuatan `docs/` (commit terakhir `97ad295`) |
+| Diverifikasi terhadap | kode di branch `main` (termasuk pembaruan `README.md` & sinkronisasi `docs/01`) |
 | Cakupan dokumen | 01 sampai 14 lengkap, tautan internal valid |
 | Status kesegaran | Segar (sesuai kode saat verifikasi) |
 | Perintah verifikasi yang disarankan | `npm run lint`, `npm run build`, cek manual `/api/health` |
@@ -60,6 +60,13 @@ Legenda status: **Selesai** (UI + API + MySQL berfungsi), **Parsial** (sebagian 
 | Sinkronisasi dokumen usang tanpa perubahan kode | Dokumen terkait, `14` |
 
 ## Log Perubahan
+
+### 2026-12-18 - Pembaruan README.md & Sinkronisasi Dokumentasi Produk
+
+- Memperbarui `README.md` root agar menjelaskan profil proyek, stack teknologi, seluruh daftar modul & rute terbaru (termasuk Izin Berlayar, Laporan Tangkapan, Data Kapal, Mercusuar Apung, guard sesi `src/proxy.ts`, dan jam topbar real-time), status implementasi MySQL vs prototipe, struktur direktori ringkas, panduan setup tim dengan Laragon, serta rujukan ke `docs/README.md` dan `AGENTS.md`.
+- `sinkronisasi dokumentasi`: memperbarui `docs/01-ringkasan-produk.md` (menambahkan modul Mercusuar Apung, memperbarui keterangan unggah foto kapal/akun, serta menyelaraskan bagian Batasan yang Diketahui dengan guard sesi `src/proxy.ts` dan `src/lib/api-auth.ts`).
+- Berkas diubah: `README.md`, `docs/01-ringkasan-produk.md`, `docs/14-progress-dan-log-perubahan.md`.
+- Status verifikasi: perubahan dokumentasi saja (kode aplikasi tidak berubah); siap commit dan push ke `origin/main`.
 
 ### 2026-12-18 - Jam dan Tanggal Topbar Real-Time Mengikuti Waktu Lokal
 

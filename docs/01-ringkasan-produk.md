@@ -44,7 +44,8 @@ Aplikasi ini membantu admin pelabuhan untuk:
 | Manajemen Pelayaran | `/manage-pelayaran`, `/buat`, `/[id]`, `/[id]/kirim` | Data statis `schedule-data.ts` |
 | Izin Berlayar | `/izin-berlayar`, `/[id]`, `/[id]/disetujui` | Data statis `permit-data.ts` |
 | Laporan Tangkapan | `/laporan-tangkapan`, `/[id]`, `/[id]/perhitungan` | Data statis `catch-report-data.ts` |
-| Data Kapal | `/data-kapal`, `/tambah`, `/[id]`, `/[id]/edit` | Data statis `vessel-data.ts` |
+| Data Kapal | `/data-kapal`, `/tambah`, `/[id]`, `/[id]/edit` | Data statis + store sesi klien `vessel-data.ts` (termasuk foto unggahan) |
+| Mercusuar Apung | `/mercusuar-apung`, `/tambah`, `/[id]`, `/[id]/edit` | Data statis + store sesi klien `buoy-data.ts` |
 
 ## Status Implementasi (Penting untuk Handover)
 
@@ -58,11 +59,11 @@ Aplikasi ini membantu admin pelabuhan untuk:
 
 ### Masih prototipe / data statis
 
-- Live Maps, SOS dan Insiden, Manajemen Pelayaran, Izin Berlayar, Laporan Tangkapan, Data Kapal: seluruh state berada di memori React dan di-reset saat halaman dimuat ulang.
+- Live Maps, SOS dan Insiden, Manajemen Pelayaran, Izin Berlayar, Laporan Tangkapan, Data Kapal, dan Mercusuar Apung: seluruh state berada di memori klien (`useSyncExternalStore`/React state) dan di-reset saat halaman dimuat ulang.
 - Pengiriman email pada menu akun hanya mencatat `email_sent_at` dan log; tidak ada integrasi SMTP/email provider.
-- OCR KTP, unggah foto/dokumen, dan file fisik hanya berupa simulasi UI (nama berkas disimpan di kolom teks, tidak ada penyimpanan file).
+- OCR KTP, unggah dokumen PDF/izin, dan cetak surat masih berupa simulasi UI; unggah foto diri akun (`URL.createObjectURL`) dan unggah foto kapal (`FileReader` data URL) hanya tampil pada sesi browser klien dan belum disimpan ke penyimpanan berkas server/MySQL.
 - Ekspor CSV dijalankan di browser dengan `Blob` dan unduhan langsung.
-- Izin Berlayar, Laporan Tangkapan, dan Data Kapal belum membaca data dari tabel MySQL `sailing_permits`, `catch_reports`, `vessels` (hanya Dashboard dan sebagian Radar yang memakainya).
+- Izin Berlayar, Laporan Tangkapan, Data Kapal, dan Mercusuar Apung belum membaca data dari tabel MySQL `sailing_permits`, `catch_reports`, `vessels`, `buoys` (hanya Dashboard dan sebagian Radar yang memakainya).
 
 ## Alur Bisnis Utama yang Tergambar di UI
 
@@ -72,11 +73,13 @@ Aplikasi ini membantu admin pelabuhan untuk:
 4. **Pelayaran**: Manajemen Pelayaran -> buat jadwal (4 langkah) -> kirim penugasan -> detail jadwal.
 5. **Perizinan**: Izin Berlayar -> tinjau pengajuan -> setujui -> halaman izin disetujui.
 6. **Tangkapan**: Laporan Tangkapan -> detail/verifikasi -> perhitungan pajak dan retribusi.
-7. **Data master**: Data Kapal -> tambah/edit/detail (6 tab) -> tautan ke pelayaran, akun, dan monitoring.
+7. **Data master**:
+   - Data Kapal -> tambah/edit (termasuk unggah foto kapal)/detail (6 tab) -> tautan ke pelayaran, akun, dan monitoring.
+   - Mercusuar Apung -> peta & grid unit -> tambah/edit (pemilih titik peta)/detail (5 tab + jadwal inspeksi) -> tautan ke kapal, SOS, dan radar.
 
 ## Batasan yang Diketahui
 
-- Tidak ada `middleware.ts` atau penjagaan sesi di server untuk halaman/API; lihat [06-autentikasi-dan-keamanan.md](./06-autentikasi-dan-keamanan.md).
+- Guard sesi halaman dan API sudah aktif lewat `src/proxy.ts` dan `src/lib/api-auth.ts`, namun pembedaan otorisasi antara peran `Super Admin` dan `Admin Pelabuhan` (RBAC) belum diterapkan; lihat [06-autentikasi-dan-keamanan.md](./06-autentikasi-dan-keamanan.md).
 - Tidak ada framework migrasi database; perubahan skema dilakukan lewat `database/oceanic_sails_admin.sql` dan `scripts/init-db.mjs`.
 - Tidak ada test otomatis (unit/integration/e2e).
 - `express` dan `@types/express` tercantum di `package.json` tetapi tidak dipakai di kode.
