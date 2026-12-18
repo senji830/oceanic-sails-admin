@@ -1,6 +1,6 @@
 "use client";
 
-import React, { Suspense, useState } from "react";
+import React, { Suspense, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { AdminShell } from "@/components/admin-shell";
@@ -8,6 +8,9 @@ import { ShipIllustration } from "@/components/ship-illustration";
 import {
   findVesselById,
   formatDecimalId,
+  getVesselsServerSnapshot,
+  getVesselsSnapshot,
+  subscribeVessels,
   VesselOperationalStatus,
 } from "@/components/vessel-data";
 
@@ -32,7 +35,12 @@ function statusPillClass(status: VesselOperationalStatus): string {
 
 function VesselDetailContent() {
   const params = useParams<{ id: string }>();
-  const vessel = findVesselById(params?.id ?? "GT-15-0298");
+  const vessels = useSyncExternalStore(
+    subscribeVessels,
+    getVesselsSnapshot,
+    getVesselsServerSnapshot
+  );
+  const vessel = findVesselById(params?.id ?? "GT-15-0298", vessels);
   const [activeTab, setActiveTab] = useState<DetailTab>("ringkasan");
 
   const tabs: { key: DetailTab; label: string }[] = [
@@ -183,9 +191,24 @@ function VesselDetailContent() {
                 Aktif
               </span>
             </div>
-            <div className="w-[215px] translate-y-1">
-              <ShipIllustration />
-            </div>
+            {vessel.photoUrl ? (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={vessel.photoUrl}
+                  alt={vessel.name}
+                  className="w-full h-full object-cover"
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-gradient-to-b from-[#0F172A]/20 via-transparent to-[#0F172A]/10 pointer-events-none"
+                />
+              </>
+            ) : (
+              <div className="w-[215px] translate-y-1">
+                <ShipIllustration />
+              </div>
+            )}
           </div>
 
           <div className="space-y-4">

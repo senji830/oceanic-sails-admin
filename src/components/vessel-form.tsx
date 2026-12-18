@@ -1,11 +1,16 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AdminShell } from "@/components/admin-shell";
 import { ShipIllustration } from "@/components/ship-illustration";
-import { VesselRecord, formatDecimalId } from "@/components/vessel-data";
+import {
+  VesselDocument,
+  VesselRecord,
+  formatDecimalId,
+  upsertVesselRecord,
+} from "@/components/vessel-data";
 
 interface VesselFormProps {
   mode: "create" | "edit";
@@ -83,7 +88,14 @@ export function VesselForm({ mode, initialVessel }: VesselFormProps) {
   );
   const [mmsi, setMmsi] = useState(isEdit ? initialVessel!.mmsi : "");
   const [imo, setImo] = useState(isEdit ? initialVessel!.imo : "");
-  const [photoUploaded, setPhotoUploaded] = useState(false);
+  const photoInputRef = useRef<HTMLInputElement | null>(null);
+  const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string>(
+    isEdit ? (initialVessel!.photoUrl ?? "") : ""
+  );
+  const [photoFileName, setPhotoFileName] = useState<string>(
+    isEdit && initialVessel!.photoUrl ? "Foto kapal tersimpan" : ""
+  );
+  const [isDraggingPhoto, setIsDraggingPhoto] = useState(false);
 
   const [vesselType, setVesselType] = useState(
     isEdit ? initialVessel!.vesselType : "Penangkap ikan"
@@ -207,6 +219,61 @@ export function VesselForm({ mode, initialVessel }: VesselFormProps) {
     setTimeout(() => setToast(null), 3200);
   }
 
+  function processPhotoFile(file: File) {
+    if (!file.type.startsWith("image/")) {
+      showToast("Format file tidak didukung. Pilih gambar JPG, PNG, atau WebP.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      showToast("Ukuran gambar maksimal 5 MB.");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setPhotoPreviewUrl(reader.result);
+        setPhotoFileName(file.name);
+        showToast(`Foto kapal "${file.name}" berhasil dipilih.`);
+      }
+    };
+    reader.onerror = () => {
+      showToast("Gagal membaca berkas gambar. Coba pilih ulang.");
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function handlePhotoInputChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    processPhotoFile(file);
+    e.target.value = "";
+  }
+
+  function handlePhotoDrop(e: React.DragEvent<HTMLDivElement>) {
+    e.preventDefault();
+    setIsDraggingPhoto(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file) {
+      processPhotoFile(file);
+    }
+  }
+
+  function handleRemovePhoto() {
+    setPhotoPreviewUrl("");
+    setPhotoFileName("");
+    if (photoInputRef.current) {
+      photoInputRef.current.value = "";
+    }
+    showToast("Foto kapal dikembalikan ke ilustrasi bawaan.");
+  }
+
+  function parseNumberId(raw: string, fallback: number): number {
+    const cleaned = raw.trim().replace(/\./g, "").replace(",", ".");
+    const parsed = Number(cleaned);
+    return Number.isFinite(parsed) && cleaned.length > 0 ? parsed : fallback;
+  }
+
   const sectionChecks = useMemo(() => {
     const s1 = Boolean(name.trim() && regNumber.trim());
     const s2 = Boolean(vesselType && gearType && homePort);
@@ -259,15 +326,157 @@ export function VesselForm({ mode, initialVessel }: VesselFormProps) {
       showToast("Nama kapal dan Nomor Registrasi wajib diisi.");
       return;
     }
+
+    const trimmedName = name.trim();
+    const trimmedReg = regNumber.trim().toUpperCase();
+    const mappedDocs: VesselDocument[] = docs.map((d) => ({
+      id: d.id,
+      name: d.name,
+      number: d.number || "-",
+      validUntil: d.validUntil,
+      expiryNote: d.validUntil ? `s/d ${d.validUntil}` : "Belum diisi",
+      uploaded: d.uploaded,
+      status: !d.uploaded
+        ? "Belum diunggah"
+        : d.expiringSoon
+          ? "Segera habis"
+          : "Valid",
+    }));
+
+    const expiringSoon = mappedDocs.some((d) => d.status === "Segera habis");
+    const allUploaded = mappedDocs.every((d) => d.uploaded);
+    const resolvedTrackerStatus: VesselRecord["tracker"]["status"] =
+      trackerStatus === "Aktif" || trackerStatus === "Gangguan"
+        ? trackerStatus
+        : "Belum dipasang";
+
+    const nextVessel: VesselRecord = isEdit
+      ? {
+          ...initialVessel!,
+          name: trimmedName,
+          photoUrl: photoPreviewUrl || undefined,
+          tandaSelar: tandaSelar.trim() || initialVessel!.tandaSelar,
+          callSign: callSign.trim(),
+          mmsi: mmsi.trim(),
+          imo: imo.trim(),
+          vesselType,
+          gearType,
+          flag,
+          homePort,
+          pier,
+          yearBuilt: parseNumberId(yearBuilt, initialVessel!.yearBuilt),
+          shipyard: shipyard.trim() || initialVessel!.shipyard,
+          hullMaterial: hullMaterial || initialVessel!.hullMaterial,
+          ownerName: ownerName.trim() || initialVessel!.ownerName,
+          ownerPhone: ownerPhone.trim() || initialVessel!.ownerPhone,
+          ownerEmail: ownerEmail.trim() || initialVessel!.ownerEmail,
+          ownerAddress: ownerAddress.trim() || initialVessel!.ownerAddress,
+          gt: parseNumberId(gt, initialVessel!.gt),
+          nt: parseNumberId(nt, initialVessel!.nt),
+          lengthM: parseNumberId(lengthM, initialVessel!.lengthM),
+          widthM: parseNumberId(widthM, initialVessel!.widthM),
+          depthM: parseNumberId(depthM, initialVessel!.depthM),
+          maxDraftM: parseNumberId(maxDraftM, initialVessel!.maxDraftM),
+          holdCapacityKg: parseNumberId(holdCapacity, initialVessel!.holdCapacityKg),
+          fuelCapacityL: parseNumberId(fuelCapacity, initialVessel!.fuelCapacityL),
+          iceCapacityKg: parseNumberId(iceCapacity, initialVessel!.iceCapacityKg),
+          maxCrew: parseNumberId(maxCrew, initialVessel!.maxCrew),
+          engineModel: engineModel.trim() || initialVessel!.engineModel,
+          engineBrand:
+            engineModel.trim().split(" ")[0] || initialVessel!.engineBrand,
+          enginePowerPk: parseNumberId(enginePower, initialVessel!.enginePowerPk),
+          engineCount: parseNumberId(engineCount, initialVessel!.engineCount),
+          fuelType,
+          cruiseSpeedKn: parseNumberId(cruiseSpeed, initialVessel!.cruiseSpeedKn),
+          maxSpeedKn: parseNumberId(maxSpeed, initialVessel!.maxSpeedKn),
+          equipment: { vhf, gps, echoSounder, radarAis },
+          documents: mappedDocs,
+          docExpiringSoon: expiringSoon,
+          docBadge: allUploaded ? "Dokumen lengkap" : "Dokumen belum lengkap",
+          docShortBadge: allUploaded ? "Lengkap" : "Belum lengkap",
+          tracker: {
+            ...initialVessel!.tracker,
+            deviceId: trackerId.trim() || initialVessel!.tracker.deviceId,
+            installedDate: trackerDate.trim() || initialVessel!.tracker.installedDate,
+            status: resolvedTrackerStatus,
+          },
+          updatedMeta: "18 Des 2026 · Admin Sari",
+        }
+      : {
+          id: trimmedReg,
+          name: trimmedName,
+          photoUrl: photoPreviewUrl || undefined,
+          vesselType,
+          gearType,
+          flag,
+          homePort,
+          pier,
+          yearBuilt: parseNumberId(yearBuilt, 2020),
+          shipyard: shipyard.trim() || "-",
+          hullMaterial: hullMaterial || "Fiberglass",
+          ownerName: ownerName.trim() || "CV Samudra Bahari",
+          ownerPhone: ownerPhone.trim() || "-",
+          ownerEmail: ownerEmail.trim() || "-",
+          ownerAddress: ownerAddress.trim() || "-",
+          tandaSelar: tandaSelar.trim() || "-",
+          callSign: callSign.trim() || "-",
+          mmsi: mmsi.trim() || "-",
+          imo: imo.trim(),
+          gt: parseNumberId(gt, 17),
+          nt: parseNumberId(nt, 6),
+          lengthM: parseNumberId(lengthM, 15),
+          widthM: parseNumberId(widthM, 3.9),
+          depthM: parseNumberId(depthM, 1.7),
+          maxDraftM: parseNumberId(maxDraftM, 1.2),
+          holdCapacityKg: parseNumberId(holdCapacity, 6500),
+          fuelCapacityL: parseNumberId(fuelCapacity, 1200),
+          iceCapacityKg: parseNumberId(iceCapacity, 1500),
+          maxCrew: parseNumberId(maxCrew, 8),
+          engineBrand: engineModel.trim().split(" ")[0] || "Yanmar",
+          engineModel: engineModel.trim() || "Yanmar 4TNV98",
+          enginePowerPk: parseNumberId(enginePower, 130),
+          engineCount: parseNumberId(engineCount, 1),
+          fuelType,
+          cruiseSpeedKn: parseNumberId(cruiseSpeed, 6.5),
+          maxSpeedKn: parseNumberId(maxSpeed, 9),
+          equipment: { vhf, gps, echoSounder, radarAis },
+          skipperName: "Belum ditugaskan",
+          skipperInitials: "BD",
+          skipperCode: "-",
+          crewInitials: [],
+          crewSummary: "Belum ada awak terdaftar",
+          status: "Di pelabuhan",
+          docBadge: allUploaded ? "Dokumen lengkap" : "Dokumen belum lengkap",
+          docShortBadge: allUploaded ? "Lengkap" : "Belum lengkap",
+          docExpiringSoon: expiringSoon,
+          lastPosition: {
+            locationLabel: `Pelabuhan ${homePort} · ${pier}`,
+            coords: "7°43'S 109°01'E",
+            speedKn: 0,
+            updatedLabel: "Baru ditambahkan",
+          },
+          tracker: {
+            deviceId: trackerId.trim() || "-",
+            batteryPct: resolvedTrackerStatus === "Aktif" ? 100 : 0,
+            lastSignal: resolvedTrackerStatus === "Aktif" ? "Baru terhubung" : "-",
+            installedDate: trackerDate.trim() || "-",
+            status: resolvedTrackerStatus,
+          },
+          createdMeta: "18 Des 2026 · Admin Sari",
+          updatedMeta: "18 Des 2026 · Admin Sari",
+          documents: mappedDocs,
+          voyages: [],
+        };
+
+    upsertVesselRecord(nextVessel);
     showToast(
       isEdit
-        ? `Perubahan data ${name} berhasil disimpan.`
-        : `Kapal ${name} (${regNumber}) berhasil ditambahkan.`
+        ? `Perubahan data ${trimmedName} berhasil disimpan.`
+        : `Kapal ${trimmedName} (${trimmedReg}) berhasil ditambahkan.`
     );
-    const targetId = isEdit ? initialVessel!.id : "GT-15-0298";
     setTimeout(() => {
-      router.push(`/data-kapal/${targetId}`);
-    }, 600);
+      router.push(`/data-kapal/${encodeURIComponent(nextVessel.id)}`);
+    }, 550);
   }
 
   const inputCls =
@@ -384,29 +593,101 @@ export function VesselForm({ mode, initialVessel }: VesselFormProps) {
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-[185px_minmax(0,1fr)] gap-4 items-start">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPhotoUploaded((prev) => !prev);
-                    showToast(
-                      photoUploaded
-                        ? "Foto kapal dikembalikan ke ilustrasi bawaan."
-                        : "Foto kapal siap diunggah (JPG/PNG)."
-                    );
+              <div className="grid grid-cols-1 md:grid-cols-[195px_minmax(0,1fr)] gap-4 items-start">
+                <div
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setIsDraggingPhoto(true);
                   }}
-                  className="rounded-[12px] border border-dashed border-[#93C5FD] bg-[#F5F9FF] hover:bg-[#EDF5FF] p-3 text-center transition-colors cursor-pointer flex flex-col items-center justify-center min-h-[146px]"
+                  onDragLeave={() => setIsDraggingPhoto(false)}
+                  onDrop={handlePhotoDrop}
+                  className={`rounded-[12px] border border-dashed p-2.5 transition-colors flex flex-col items-center justify-center min-h-[146px] ${
+                    isDraggingPhoto
+                      ? "border-[#1463FF] bg-[#E8F1FF]"
+                      : photoPreviewUrl
+                        ? "border-[#93C5FD] bg-[#F8FBFF]"
+                        : "border-[#93C5FD] bg-[#F5F9FF] hover:bg-[#EDF5FF]"
+                  }`}
                 >
-                  <div className="w-[120px] opacity-80">
-                    <ShipIllustration />
-                  </div>
-                  <p className="text-[11.5px] font-bold text-[#1463FF] mt-2">
-                    {photoUploaded ? "Foto terunggah ✓" : "Unggah foto kapal"}
-                  </p>
-                  <p className="text-[9.5px] text-[#94A3B8] mt-0.5">
-                    Tampak samping · JPG atau PNG
-                  </p>
-                </button>
+                  <input
+                    ref={photoInputRef}
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={handlePhotoInputChange}
+                    aria-label="Unggah foto kapal"
+                    className="hidden"
+                  />
+
+                  {photoPreviewUrl ? (
+                    <div className="w-full space-y-2">
+                      <div className="relative w-full h-[94px] rounded-[8px] overflow-hidden bg-white border border-[#DCE8FF]">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={photoPreviewUrl}
+                          alt={name || "Foto kapal diunggah"}
+                          className="w-full h-full object-cover"
+                        />
+                        <span className="absolute bottom-1.5 left-1.5 px-1.5 py-0.5 rounded bg-[#0F172A]/75 text-white text-[9.5px] font-semibold">
+                          Terunggah
+                        </span>
+                      </div>
+                      {photoFileName && (
+                        <p
+                          title={photoFileName}
+                          className="text-[10px] text-[#475569] font-medium truncate text-center px-1"
+                        >
+                          {photoFileName}
+                        </p>
+                      )}
+                      <div className="grid grid-cols-2 gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => photoInputRef.current?.click()}
+                          className="h-[26px] rounded-[7px] bg-white border border-[#DCE4F0] hover:bg-[#EEF4FF] text-[#1463FF] text-[10.5px] font-semibold transition-colors cursor-pointer"
+                        >
+                          Ganti Foto
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleRemovePhoto}
+                          className="h-[26px] rounded-[7px] bg-white border border-[#DCE4F0] hover:bg-[#FEF2F2] hover:border-[#FECACA] hover:text-[#DC2626] text-[#64748B] text-[10.5px] font-semibold transition-colors cursor-pointer"
+                        >
+                          Hapus
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => photoInputRef.current?.click()}
+                      className="w-full flex flex-col items-center justify-center text-center cursor-pointer py-1"
+                    >
+                      <div className="w-[120px] opacity-85">
+                        <ShipIllustration />
+                      </div>
+                      <span className="inline-flex items-center gap-1 text-[11.5px] font-bold text-[#1463FF] mt-2">
+                        <svg
+                          className="w-3.5 h-3.5"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2.2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                          <polyline points="17 8 12 3 7 8" />
+                          <line x1="12" y1="3" x2="12" y2="15" />
+                        </svg>
+                        <span>Unggah foto kapal</span>
+                      </span>
+                      <p className="text-[9.5px] text-[#94A3B8] mt-0.5 leading-snug">
+                        Klik atau seret gambar · JPG, PNG, WebP
+                      </p>
+                    </button>
+                  )}
+                </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
@@ -1078,15 +1359,36 @@ export function VesselForm({ mode, initialVessel }: VesselFormProps) {
 
               <div className="rounded-[12px] border border-[#E5EAF2] p-3 space-y-2.5 bg-[#FAFBFD]">
                 <div className="relative rounded-[10px] overflow-hidden bg-gradient-to-b from-[#DCEBFE] to-[#EAF3FF] border border-[#D8E7FF] h-[112px] flex items-center justify-center">
-                  <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-white/95 text-[#1463FF] text-[10px] font-semibold">
+                  <span className="absolute top-2 left-2 z-10 px-2 py-0.5 rounded-full bg-white/95 text-[#1463FF] text-[10px] font-semibold shadow-xs">
                     {isEdit ? initialVessel!.status : "Di pelabuhan"}
                   </span>
-                  <span className="absolute top-2 right-2.5 text-[10px] font-bold text-[#475569] tabular-nums">
+                  <span
+                    className={`absolute top-2 right-2.5 z-10 text-[10px] font-bold tabular-nums ${
+                      photoPreviewUrl
+                        ? "px-2 py-0.5 rounded-full bg-white/90 text-[#334155] shadow-xs"
+                        : "text-[#475569]"
+                    }`}
+                  >
                     {regNumber || "GT-00-0000"}
                   </span>
-                  <div className="w-[150px] translate-y-1">
-                    <ShipIllustration />
-                  </div>
+                  {photoPreviewUrl ? (
+                    <>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={photoPreviewUrl}
+                        alt={name || "Pratinjau foto kapal"}
+                        className="w-full h-full object-cover"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-gradient-to-b from-[#0F172A]/20 via-transparent to-[#0F172A]/10 pointer-events-none"
+                      />
+                    </>
+                  ) : (
+                    <div className="w-[150px] translate-y-1">
+                      <ShipIllustration />
+                    </div>
+                  )}
                 </div>
 
                 <div>

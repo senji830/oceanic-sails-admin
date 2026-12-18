@@ -1,14 +1,24 @@
 "use client";
 
-import React, { Suspense } from "react";
+import React, { Suspense, useSyncExternalStore } from "react";
 import { useParams } from "next/navigation";
 import { AdminShell } from "@/components/admin-shell";
 import { VesselForm } from "@/components/vessel-form";
-import { findVesselById } from "@/components/vessel-data";
+import {
+  findVesselById,
+  getVesselsServerSnapshot,
+  getVesselsSnapshot,
+  subscribeVessels,
+} from "@/components/vessel-data";
 
 function EditKapalContent() {
   const params = useParams<{ id: string }>();
-  const vessel = findVesselById(params?.id ?? "GT-15-0298");
+  const vessels = useSyncExternalStore(
+    subscribeVessels,
+    getVesselsSnapshot,
+    getVesselsServerSnapshot
+  );
+  const vessel = findVesselById(params?.id ?? "GT-15-0298", vessels);
   return <VesselForm mode="edit" initialVessel={vessel} />;
 }
 

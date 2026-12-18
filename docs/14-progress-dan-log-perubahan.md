@@ -37,9 +37,9 @@ Legenda status: **Selesai** (UI + API + MySQL berfungsi), **Parsial** (sebagian 
 | Manajemen Pelayaran | Ada | Belum ada | Belum ada | Prototipe | 08, 09 | Dataset `schedule-data.ts`; kirim penugasan simulasi |
 | Izin Berlayar | Ada | Belum ada | Belum ada (tabel `sailing_permits` hanya untuk Dashboard) | Prototipe | 08, 09 | Dataset `permit-data.ts` |
 | Laporan Tangkapan | Ada | Belum ada | Belum ada (tabel `catch_reports` hanya untuk Dashboard) | Prototipe | 08, 09 | Dataset `catch-report-data.ts` |
-| Data Kapal | Ada | Belum ada | Belum ada (tabel `vessels` hanya untuk Dashboard/Radar/daftar akun) | Prototipe | 08, 09 | `VesselForm` tidak menyimpan ke DB |
+| `Data Kapal` | Ada | Belum ada | Belum ada (tabel `vessels` hanya untuk Dashboard/Radar/daftar akun) | Prototipe | 08, 09 | `VesselForm` mendukung unggah foto kapal lokal & menyimpan di store sesi klien (belum ke DB) |
 | Isi BBM | Belum Ada | Belum ada | Tabel `fuel_refills` ada (Dashboard) | Belum Ada | 08 | Menu masih anchor `/dashboard#isi-bbm` |
-| Mercusuar Apung | Belum Ada | Belum ada | Tabel `buoys` ada (Dashboard/Radar) | Belum Ada | 08 | Menu masih anchor `/dashboard#mercusuar-apung` |
+| `Mercusuar Apung` | Ada | Belum ada | Belum ada (tabel `buoys` ada untuk Dashboard/Radar) | Prototipe | 08, 09 | UI 4 halaman lengkap + store sesi klien `buoy-data.ts` (belum simpan ke DB) |
 | Modal Operasional | Belum Ada | Belum ada | Belum ada | Belum Ada | 08 | Menu masih anchor `/dashboard#keuangan` |
 | Laporan Keuangan | Belum Ada | Belum ada | Belum ada | Belum Ada | 08 | Menu masih anchor `/dashboard#keuangan` |
 | Pengaturan | Belum Ada | Belum ada | Belum ada | Belum Ada | 08 | Menu masih anchor `/dashboard#aktivitas` |
@@ -60,6 +60,36 @@ Legenda status: **Selesai** (UI + API + MySQL berfungsi), **Parsial** (sebagian 
 | Sinkronisasi dokumen usang tanpa perubahan kode | Dokumen terkait, `14` |
 
 ## Log Perubahan
+
+### 2026-12-18 - Jam dan Tanggal Topbar Real-Time Mengikuti Waktu Lokal
+
+- Memperbarui `src/components/admin-shell.tsx` agar waktu dan tanggal di topbar selalu mengikuti waktu saat ini pada perangkat pengguna dalam format Bahasa Indonesia (`Hari, DD Bulan YYYY · HH.MM`) dan diperbarui otomatis setiap 10 detik.
+- Menggunakan `useSyncExternalStore` (`subscribeClock`, `getClockSnapshot`, `getClockServerSnapshot`) agar aman terhadap `cacheComponents: true`, bebas mismatch hidrasi, dan langsung sinkron ketika halaman dibuka maupun dibiarkan terbuka.
+- Berkas diubah: `src/components/admin-shell.tsx`, `docs/09-komponen-dan-data.md`, `docs/14-progress-dan-log-perubahan.md`.
+- Status verifikasi: `npm run lint` dan `npm run build` lolos (exit code `0`, 40 rute terbangun tanpa error).
+
+### 2026-12-18 - Fitur Data Master Mercusuar Apung & Penyesuaian Alur
+
+- Menambahkan fitur lengkap **Mercusuar Apung** (`DATA MASTER -> Mercusuar Apung`) sesuai 4 desain acuan:
+  - `/mercusuar-apung` (`src/app/mercusuar-apung/page.tsx`): 4 KPI (`6 Total Mercusuar`, `4 Aktif`, `1 Tidak Ada Update`, `1 Dalam Perawatan`), pencarian & filter zona/status, Peta Mercusuar Apung interaktif, kartu Status Jaringan + peringatan `MA-04`/`MA-06`, serta grid 6 kartu unit.
+  - `/mercusuar-apung/[id]` (`src/app/mercusuar-apung/[id]/page.tsx`): detail 5 tab (`Ringkasan`, `Spesifikasi`, `Kapal Terhubung`, `Riwayat Sinyal`, `Inspeksi dan Perawatan`), chart kekuatan sinyal `24 jam` / `7 hari` / `30 hari`, serta modal `+ Jadwalkan Inspeksi` yang menambah riwayat inspeksi unit.
+  - `/mercusuar-apung/tambah` & `/mercusuar-apung/[id]/edit` menggunakan komponen bersama `BuoyForm` (`src/components/buoy-form.tsx`): 5 bagian bernomor termasuk pemilih titik lokasi pada peta laut mini interaktif, pratinjau kartu & kelengkapan live, serta panel `Informasi Unit` dan `Nonaktifkan Mercusuar` di mode edit.
+- Menambahkan modul data `src/components/buoy-data.ts` (store sesi klien via `useSyncExternalStore`) dan ilustrasi `src/components/buoy-illustration.tsx`.
+- Menyesuaikan alur navigasi antar fitur:
+  - Menu sidebar `Mercusuar Apung` di `src/components/admin-shell.tsx` diarahkan ke `/mercusuar-apung`.
+  - Kartu mercusuar & tautan `Kelola Mercusuar` di `src/app/dashboard/page.tsx`, tautan `Kelola` & ID mercusuar di `src/app/radar-kapal/page.tsx`, serta tautan `Detail Unit MA-04` di `src/app/live-maps/page.tsx` kini mengarah ke `/mercusuar-apung` dan `/mercusuar-apung/[id]`.
+- Berkas diubah/ditambah: `src/app/mercusuar-apung/**`, `src/components/buoy-data.ts`, `src/components/buoy-illustration.tsx`, `src/components/buoy-form.tsx`, `src/components/admin-shell.tsx`, `src/app/dashboard/page.tsx`, `src/app/radar-kapal/page.tsx`, `src/app/live-maps/page.tsx`.
+- Dokumen diperbarui: `AGENTS.md`, `dokumentasi.md`, `docs/04-struktur-proyek.md`, `docs/08-halaman-dan-alur-fitur.md`, `docs/09-komponen-dan-data.md`, `docs/14-progress-dan-log-perubahan.md`.
+- Status verifikasi: `npm run lint` dan `npm run build` lolos (exit code `0`, 40 rute terbangun tanpa error); nol karakter em dash dan nol anchor `/dashboard#mercusuar-apung` tersisa di `src/`.
+
+### 2026-12-18 - Unggah Foto Kapal pada Form Tambah/Edit Data Kapal
+
+- Menambahkan fitur unggah foto kapal nyata (JPG, PNG, atau WebP, maksimal 5 MB) melalui klik pemilih berkas maupun drag-and-drop di bagian `1 · Foto dan Identitas` pada `src/components/vessel-form.tsx`, menggantikan toggle simulasi sebelumnya.
+- Menampilkan pratinjau foto yang diunggah langsung pada kotak unggah (beserta nama berkas, tombol `Ganti Foto`, dan tombol `Hapus`) serta pada panel `Pratinjau Kartu Kapal` di sisi kanan.
+- Menambahkan field opsional `photoUrl` serta store sesi klien berbasis `useSyncExternalStore` (`subscribeVessels`, `getVesselsSnapshot`, `getVesselsServerSnapshot`, `upsertVesselRecord`) di `src/components/vessel-data.ts` agar foto kapal dan kapal baru/perubahan dari `/data-kapal/tambah` dan `/data-kapal/[id]/edit` langsung tampil di `/data-kapal` (Kartu & Tabel) dan `/data-kapal/[id]`.
+- Berkas diubah: `src/components/vessel-form.tsx`, `src/components/vessel-data.ts`, `src/app/data-kapal/page.tsx`, `src/app/data-kapal/[id]/page.tsx`, `src/app/data-kapal/[id]/edit/page.tsx`.
+- Dokumen diperbarui: `docs/08-halaman-dan-alur-fitur.md`, `docs/09-komponen-dan-data.md`, `docs/14-progress-dan-log-perubahan.md`.
+- Status verifikasi: `npm run lint` dan `npm run build` lolos (exit code `0`, 36 rute terbangun tanpa error); nol karakter em dash di `src/`.
 
 ### 2026-12-18 - Refresh Dashboard Tidak Terlempar ke Login Saat Database Gangguan
 

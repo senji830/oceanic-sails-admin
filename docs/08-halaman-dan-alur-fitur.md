@@ -48,7 +48,7 @@ Semua rute berada di bawah `src/app/`. Halaman admin dibungkus `AdminShell` deng
 | PELAYARAN | Laporan Tangkapan | `/laporan-tangkapan` | - |
 | PELAYARAN | Isi BBM | `/dashboard#isi-bbm` | Anchor sementara di Dashboard |
 | DATA MASTER | Data Kapal | `/data-kapal` | - |
-| DATA MASTER | Mercusuar Apung | `/dashboard#mercusuar-apung` | Anchor sementara di Dashboard |
+| DATA MASTER | Mercusuar Apung | `/mercusuar-apung` | - |
 | KEUANGAN | Modal Operasional | `/dashboard#keuangan` | Anchor sementara |
 | KEUANGAN | Laporan Keuangan | `/dashboard#keuangan` | Anchor sementara |
 | SISTEM | Pengaturan | `/dashboard#aktivitas` | Anchor sementara |
@@ -161,8 +161,15 @@ Item dengan hash tidak punya halaman khusus dan `activeHref` tidak pernah sama d
 
 - Data statis `vessel-data.ts` (`INITIAL_VESSELS` 6 kapal `GT-15-0298`..`GT-30-0556`, dokumen, pelacak, riwayat, awak; helper `findVesselById`, `findVesselIdByName`, `formatDecimalId`).
 - 4 KPI, pencarian & filter (jenis kapal, alat tangkap, status), tampilan Kartu & Tabel, Ekspor CSV (`data-kapal-oceanic-sails.csv`), aksi detail/edit.
-- `/data-kapal/tambah` & `/[id]/edit`: `VesselForm` mode `create`/`edit` dengan 7 bagian, pratinjau kartu & kelengkapan data live; submit hanya toast dan redirect ke `/data-kapal/[id]` (tidak menyimpan ke database).
-- `/data-kapal/[id]`: detail 6 tab (Ringkasan, Spesifikasi Teknis, Dokumen dan Izin, Perangkat Pelacak, Riwayat Pelayaran, Awak) + tautan ke pelayaran, akun, live maps, radar.
+- `/data-kapal/tambah` & `/[id]/edit`: `VesselForm` mode `create`/`edit` dengan 7 bagian, unggah foto kapal dari perangkat (JPG/PNG/WebP maks. 5 MB, klik atau seret berkas, pratinjau langsung di zona unggah & kartu kanan, ganti/hapus foto), pratinjau kartu & kelengkapan data live; submit menyimpan ke state sesi klien (`upsertVesselRecord`) dan mengarahkan ke `/data-kapal/[id]` (belum persisten ke MySQL).
+- `/data-kapal/[id]`: detail 6 tab (Ringkasan, Spesifikasi Teknis, Dokumen dan Izin, Perangkat Pelacak, Riwayat Pelayaran, Awak) + menampilkan foto kapal unggahan bila tersedia + tautan ke pelayaran, akun, live maps, radar.
+
+### 15. Mercusuar Apung (`/mercusuar-apung`)
+
+- Data statis & store sesi klien `buoy-data.ts` (`INITIAL_BUOYS` 6 unit `MA-01`..`MA-06`, `subscribeBuoys`, `getBuoysSnapshot`, `getBuoysServerSnapshot`, `upsertBuoyRecord`, `addBuoyInspection`).
+- 4 KPI (`Total Mercusuar`, `Aktif`, `Tidak Ada Update`, `Dalam Perawatan`), pencarian & filter zona/status, Peta Mercusuar Apung interaktif + Status Jaringan + daftar peringatan (`MA-04`, `MA-06`) + grid 6 kartu unit.
+- `/mercusuar-apung/tambah` & `/[id]/edit`: `BuoyForm` mode `create`/`edit` 5 bagian (`Identitas Unit`, `Lokasi dan Jangkauan` dengan pemilih koordinat peta interaktif, `Perangkat Komunikasi`, `Daya dan Fisik`, `Pemeliharaan`) + pratinjau kartu & kelengkapan live; submit menyimpan ke store sesi klien lalu redirect ke `/mercusuar-apung/[id]`.
+- `/mercusuar-apung/[id]`: detail 5 tab (`Ringkasan`, `Spesifikasi`, `Kapal Terhubung`, `Riwayat Sinyal`, `Inspeksi dan Perawatan`), chart kekuatan sinyal 24 jam / 7 hari / 30 hari, modal `+ Jadwalkan Inspeksi`, serta tautan ke `/data-kapal/[id]`, `/sos-insiden/INS-0128`, `/radar-kapal`, dan `/live-maps`.
 
 ## Peta Alur Navigasi
 
@@ -171,6 +178,7 @@ Login (/, /login) ──sukses──> /dashboard
 
 /dashboard
  ├── SOS ──> /sos-insiden/INS-0128, /radar-kapal
+ ├── Mercusuar Apung ──> /mercusuar-apung, /mercusuar-apung/[id]
  ├── Buka Izin Berlayar ──> /izin-berlayar
  ├── Buka Laporan ──> /laporan-tangkapan
  ├── Log Aktivitas (Lihat Semua) ──> /sos-insiden
@@ -180,6 +188,8 @@ Login (/, /login) ──sukses──> /dashboard
 
 /radar-kapal <──> /live-maps <──> /sos-insiden/INS-0128
 /radar-kapal & /live-maps ──Tangani Insiden──> /sos-insiden/INS-0128
+/radar-kapal (Kelola/ID) ──> /mercusuar-apung, /mercusuar-apung/[id]
+/live-maps (MA-04) ──Detail Unit MA-04──> /mercusuar-apung/MA-04
 /live-maps (Di Pelabuhan) ──Jadwalkan Pelayaran──> /manage-pelayaran/buat
 /live-maps ──Detail Kapal──> /data-kapal/[id]
 
@@ -197,6 +207,11 @@ Login (/, /login) ──sukses──> /dashboard
                            └──> /data-kapal/[id] <──> /data-kapal/[id]/edit
 /data-kapal/[id] ──> /manage-pelayaran/buat, /manage-pelayaran/[id],
                     /manajemen-akun, /live-maps, /radar-kapal
+
+/mercusuar-apung ──> /mercusuar-apung/tambah
+                └──> /mercusuar-apung/[id] <──> /mercusuar-apung/[id]/edit
+/mercusuar-apung/[id] ──> /data-kapal/[id], /sos-insiden/INS-0128,
+                         /radar-kapal, /live-maps
 ```
 
 ## Aturan Penyesuaian Alur

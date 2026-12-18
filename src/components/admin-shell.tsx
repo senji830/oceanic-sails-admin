@@ -1,13 +1,13 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { OceanicEmblem, OceanicWordmark } from "@/components/brand-assets";
 
 interface AdminShellProps {
   title: string;
-  dateTimeText: string;
+  dateTimeText?: string;
   activeHref:
     | "/dashboard"
     | "/manajemen-akun"
@@ -17,7 +17,8 @@ interface AdminShellProps {
     | "/manage-pelayaran"
     | "/izin-berlayar"
     | "/laporan-tangkapan"
-    | "/data-kapal";
+    | "/data-kapal"
+    | "/mercusuar-apung";
   children: React.ReactNode;
 }
 
@@ -77,7 +78,7 @@ const NAV_GROUPS: NavGroup[] = [
     heading: "DATA MASTER",
     items: [
       { label: "Data Kapal", href: "/data-kapal", icon: "ship" },
-      { label: "Mercusuar Apung", href: "/dashboard#mercusuar-apung", icon: "beacon" },
+      { label: "Mercusuar Apung", href: "/mercusuar-apung", icon: "beacon" },
     ],
   },
   {
@@ -211,6 +212,57 @@ function NavIcon({ name, active }: { name: IconKey; active: boolean }) {
   }
 }
 
+function formatCurrentIndonesianDateTime(): string {
+  const now = new Date();
+  const datePart = new Intl.DateTimeFormat("id-ID", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  }).format(now);
+  const hours = String(now.getHours()).padStart(2, "0");
+  const minutes = String(now.getMinutes()).padStart(2, "0");
+  return `${datePart} · ${hours}.${minutes}`;
+}
+
+let cachedClockText = "";
+const clockListeners = new Set<() => void>();
+let clockTimer: ReturnType<typeof setInterval> | null = null;
+
+function refreshClockText() {
+  const next = formatCurrentIndonesianDateTime();
+  if (next !== cachedClockText) {
+    cachedClockText = next;
+    clockListeners.forEach((listener) => listener());
+  }
+}
+
+function subscribeClock(listener: () => void): () => void {
+  clockListeners.add(listener);
+  if (!clockTimer) {
+    setTimeout(refreshClockText, 0);
+    clockTimer = setInterval(refreshClockText, 10_000);
+  }
+  return () => {
+    clockListeners.delete(listener);
+    if (clockListeners.size === 0 && clockTimer) {
+      clearInterval(clockTimer);
+      clockTimer = null;
+    }
+  };
+}
+
+function getClockSnapshot(): string {
+  if (typeof window !== "undefined" && !cachedClockText) {
+    cachedClockText = formatCurrentIndonesianDateTime();
+  }
+  return cachedClockText;
+}
+
+function getClockServerSnapshot(): string {
+  return "";
+}
+
 export function AdminShell({
   title,
   dateTimeText,
@@ -219,6 +271,12 @@ export function AdminShell({
 }: AdminShellProps) {
   const router = useRouter();
   const routeKey = `${activeHref}-${title}`;
+  const liveClockText = useSyncExternalStore(
+    subscribeClock,
+    getClockSnapshot,
+    getClockServerSnapshot
+  );
+  const displayedDateTime = liveClockText || (dateTimeText ? "\u00A0" : "");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [adminProfile, setAdminProfile] = useState<{
     fullName: string;
@@ -406,8 +464,8 @@ export function AdminShell({
           </div>
 
           <div className="flex items-center gap-3.5 shrink-0">
-            <span className="hidden sm:inline text-[12px] text-[#64748B]">
-              {dateTimeText}
+            <span className="hidden sm:inline text-[12px] text-[#64748B] tabular-nums">
+              {displayedDateTime}
             </span>
             <button
               type="button"

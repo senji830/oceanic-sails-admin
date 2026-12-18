@@ -28,6 +28,7 @@ export interface VesselVoyageRow {
 export interface VesselRecord {
   id: string; // e.g. GT-15-0298
   name: string;
+  photoUrl?: string;
   vesselType: string;
   gearType: string;
   flag: string;
@@ -906,18 +907,57 @@ export const INITIAL_VESSELS: VesselRecord[] = [
   },
 ];
 
-export function findVesselById(id: string): VesselRecord {
+let clientVesselsSnapshot: VesselRecord[] = INITIAL_VESSELS;
+const vesselListeners = new Set<() => void>();
+
+export function subscribeVessels(listener: () => void): () => void {
+  vesselListeners.add(listener);
+  return () => {
+    vesselListeners.delete(listener);
+  };
+}
+
+export function getVesselsSnapshot(): VesselRecord[] {
+  return clientVesselsSnapshot;
+}
+
+export function getVesselsServerSnapshot(): VesselRecord[] {
+  return INITIAL_VESSELS;
+}
+
+export function upsertVesselRecord(vessel: VesselRecord): void {
+  const normalized = vessel.id.trim().toUpperCase();
+  const exists = clientVesselsSnapshot.some(
+    (v) => v.id.toUpperCase() === normalized
+  );
+  clientVesselsSnapshot = exists
+    ? clientVesselsSnapshot.map((v) =>
+        v.id.toUpperCase() === normalized ? vessel : v
+      )
+    : [vessel, ...clientVesselsSnapshot];
+  vesselListeners.forEach((listener) => listener());
+}
+
+export function findVesselById(
+  id: string,
+  vessels: VesselRecord[] = clientVesselsSnapshot
+): VesselRecord {
   const normalized = decodeURIComponent(id).toUpperCase();
   return (
-    INITIAL_VESSELS.find((v) => v.id.toUpperCase() === normalized) ??
+    vessels.find((v) => v.id.toUpperCase() === normalized) ??
+    vessels[0] ??
     INITIAL_VESSELS[0]
   );
 }
 
-export function findVesselIdByName(name: string): string {
+export function findVesselIdByName(
+  name: string,
+  vessels: VesselRecord[] = clientVesselsSnapshot
+): string {
   const lower = name.toLowerCase();
   return (
-    INITIAL_VESSELS.find((v) => v.name.toLowerCase() === lower)?.id ??
+    vessels.find((v) => v.name.toLowerCase() === lower)?.id ??
+    vessels[0]?.id ??
     INITIAL_VESSELS[0].id
   );
 }

@@ -4,12 +4,14 @@
 
 | Komponen | Berkas | Props / API | Peran |
 | --- | --- | --- | --- |
-| `AdminShell` | `admin-shell.tsx` | `title: string`, `dateTimeText: string`, `activeHref: "/dashboard" \| "/manajemen-akun" \| "/radar-kapal" \| "/live-maps" \| "/sos-insiden" \| "/manage-pelayaran" \| "/izin-berlayar" \| "/laporan-tangkapan" \| "/data-kapal"`, `children` | Layout admin: sidebar 208px (desktop), topbar 52px, drawer mobile, navigasi dari `NAV_GROUPS`, tombol Keluar, profil admin dari `/api/auth/me` |
+| `AdminShell` | `admin-shell.tsx` | `title: string`, `dateTimeText?: string`, `activeHref: "/dashboard" \| "/manajemen-akun" \| "/radar-kapal" \| "/live-maps" \| "/sos-insiden" \| "/manage-pelayaran" \| "/izin-berlayar" \| "/laporan-tangkapan" \| "/data-kapal" \| "/mercusuar-apung"`, `children` | Layout admin: sidebar 208px (desktop), topbar 52px dengan jam/tanggal real-time lokal (`useSyncExternalStore`, format `id-ID`), drawer mobile, navigasi dari `NAV_GROUPS`, tombol Keluar, profil admin dari `/api/auth/me` |
 | `LoginScreen` | `login-screen.tsx` | - | Layar login desktop 1920x1200 proporsional + mobile; submit ke `/api/auth/login` |
 | `OceanicEmblem` | `brand-assets.tsx` | `size: number \| string`, `white?: boolean`, `className?` | Emblem asli `/ui/logo Oceanic Sails.png`; mode putih memakai filter SVG `feColorMatrix` dengan ID unik `useId()` |
 | `OceanicWordmark` | `brand-assets.tsx` | `width: number \| string`, `height: number \| string`, `white?: boolean`, `className?` | Wordmark asli `/ui/Oceanic Sails.png` diputar `-90deg` dengan kompensasi `translate(1.17%, 1.35%)` dan `overflow-visible` |
 | `AccountForm` | `account-form.tsx` | `mode: "create" \| "edit"`, `initialAccount?`, `initialVessels?` | Form Tambah/Edit Akun lengkap dengan OCR KTP simulasi, generator sandi, dokumen, pratinjau, kelengkapan data, panggilan API |
-| `VesselForm` | `vessel-form.tsx` | `mode: "create" \| "edit"`, `initialVessel?` | Form Tambah/Edit Kapal 7 bagian + pratinjau kartu & kelengkapan; hanya state lokal dan redirect |
+| `VesselForm` | `vessel-form.tsx` | `mode: "create" \| "edit"`, `initialVessel?` | Form Tambah/Edit Kapal 7 bagian dengan unggah foto kapal (`FileReader` pratinjau langsung, ganti/hapus), pratinjau kartu & kelengkapan; menyimpan ke store sesi klien `vessel-data.ts` lalu redirect |
+| `BuoyForm` | `buoy-form.tsx` | `mode: "create" \| "edit"`, `initialBuoy?` | Form Tambah/Edit Mercusuar 5 bagian dengan pemilih titik lokasi peta interaktif, pratinjau kartu & kelengkapan; menyimpan ke store sesi klien `buoy-data.ts` lalu redirect |
+| `BuoyIllustration` | `buoy-illustration.tsx` | `active?: boolean`, `className?` | Ilustrasi mercusuar apung SVG |
 | `LiveMapsCanvas` | `live-maps-canvas.tsx` | `LiveMapLayers` + props kanvas (mode overview/mini/dock/fullscreen, dsb.) | Renderer peta maritim SVG interaktif untuk `live-maps` dan dashboard |
 | `SosDispatchMap` | `sos-dispatch-map.tsx` | `shipName`, penerima terpilih, dsb. | Peta bantuan SVG dengan animasi rute penyelamatan |
 | `ScheduleRouteMap` | `schedule-route-map.tsx` | zona/rute, dsb. | Peta Rute Tangkap SVG |
@@ -52,9 +54,15 @@ Semua modul data berada di `src/components/` dan berupa TypeScript murni (tanpa 
 
 ### `vessel-data.ts`
 
-- Tipe: `VesselOperationalStatus`, `VesselDocStatus`, `VesselDocument`, `VesselVoyageRow`, `VesselRecord`.
-- Ekspor: `INITIAL_VESSELS` (6 kapal: `GT-15-0298`, `GT-20-0642`, `GT-22-0317`, `GT-18-0421`, `GT-25-0883`, `GT-30-0556`), `findVesselById(id)` (fallback ke kapal pertama), `findVesselIdByName(name)` (fallback ke kapal pertama), `formatDecimalId(val)`.
+- Tipe: `VesselOperationalStatus`, `VesselDocStatus`, `VesselDocument`, `VesselVoyageRow`, `VesselRecord` (termasuk `photoUrl?: string` untuk foto unggahan).
+- Ekspor: `INITIAL_VESSELS` (6 kapal: `GT-15-0298`, `GT-20-0642`, `GT-22-0317`, `GT-18-0421`, `GT-25-0883`, `GT-30-0556`), `subscribeVessels`, `getVesselsSnapshot`, `getVesselsServerSnapshot`, `upsertVesselRecord(vessel)`, `findVesselById(id, vessels?)` (fallback ke kapal pertama), `findVesselIdByName(name, vessels?)` (fallback ke kapal pertama), `formatDecimalId(val)`.
 - Dipakai `/data-kapal/**`, `radar-kapal`, `live-maps`, `vessel-form`.
+
+### `buoy-data.ts`
+
+- Tipe: `BuoyOperationalStatus`, `BuoyConnectedShip`, `BuoyInspectionLog`, `BuoyRecord`.
+- Ekspor: `INITIAL_BUOYS` (6 unit: `MA-01`..`MA-06`), `subscribeBuoys`, `getBuoysSnapshot`, `getBuoysServerSnapshot`, `upsertBuoyRecord(buoy)`, `addBuoyInspection(buoyId, entry, nextDate)`, `findBuoyById(id, buoys?)`, `formatDecimalComma(val)`.
+- Dipakai `/mercusuar-apung/**` dan `buoy-form.tsx`.
 
 ### Tipe dan Helper Akun (`src/lib/account-types.ts`)
 
@@ -81,8 +89,8 @@ Semua modul data berada di `src/components/` dan berupa TypeScript murni (tanpa 
 ### `VesselForm`
 
 - Mode `create` dan `edit`; menerima `initialVessel` untuk mode edit.
-- 7 bagian: identitas kapal, spesifikasi teknis, dokumen & izin, perangkat pelacak, awak, dan lainnya sesuai UI; panel pratinjau kartu dan kelengkapan.
-- Submit hanya menampilkan toast dan `router.push("/data-kapal/<id>")`; tidak ada panggilan API/persistensi.
+- 7 bagian: foto & identitas kapal (input unggah foto JPG/PNG/WebP maks. 5 MB via klik atau drag-and-drop dengan `FileReader`, tombol ganti & hapus foto), klasifikasi & pangkalan, dimensi & kapasitas, permesinan & peralatan, kepemilikan, dokumen & izin, perangkat pelacak; panel pratinjau kartu dan kelengkapan.
+- Submit memvalidasi nama & nomor registrasi, menyimpan ke store sesi klien via `upsertVesselRecord`, menampilkan toast, lalu `router.push("/data-kapal/<id>")`; belum tersimpan ke MySQL.
 
 ## Pola Halaman Dinamis
 

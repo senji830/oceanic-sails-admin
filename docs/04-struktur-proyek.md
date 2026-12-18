@@ -60,6 +60,12 @@
     │   │   └── [id]/
     │   │       ├── page.tsx
     │   │       └── edit/page.tsx
+    │   ├── mercusuar-apung/
+    │   │   ├── page.tsx
+    │   │   ├── tambah/page.tsx
+    │   │   └── [id]/
+    │   │       ├── page.tsx
+    │   │       └── edit/page.tsx
     │   ├── manajemen-akun/
     │   │   ├── page.tsx
     │   │   ├── tambah/page.tsx
@@ -82,6 +88,8 @@
     │   ├── login-screen.tsx                   # Layar login proporsional 1920x1200 + mobile
     │   ├── account-form.tsx                   # Form bersama Tambah/Edit Akun
     │   ├── vessel-form.tsx                    # Form bersama Tambah/Edit Kapal (7 bagian)
+    │   ├── buoy-form.tsx                      # Form bersama Tambah/Edit Mercusuar (5 bagian)
+    │   ├── buoy-illustration.tsx              # Ilustrasi mercusuar apung SVG
     │   ├── ship-illustration.tsx              # Ilustrasi kapal SVG
     │   ├── live-maps-canvas.tsx               # Renderer peta maritim SVG interaktif
     │   ├── live-maps-data.ts                  # Dataset kapal, rute, mercusuar, dermaga, peringatan
@@ -91,7 +99,8 @@
     │   ├── schedule-route-map.tsx             # Peta rute tangkap & TrawlerBoatSvg
     │   ├── permit-data.ts                     # Dataset izin berlayar, syarat, awak, QR
     │   ├── catch-report-data.ts               # Dataset laporan tangkapan, scan tangki, pajak
-    │   └── vessel-data.ts                     # Dataset kapal, dokumen, pelacak, riwayat, awak
+    │   ├── vessel-data.ts                     # Dataset kapal, dokumen, pelacak, riwayat, awak
+    │   └── buoy-data.ts                       # Dataset mercusuar apung, sinyal, kapal terhubung, inspeksi
     └── lib/
         ├── db.ts                              # Pool mysql2, queryRows, execSql, recordActivity
         ├── auth.ts                            # hashSecret, verifySecret, sesi admin, getSessionAdmin
@@ -120,7 +129,7 @@
 
 ## Konvensi Penamaan
 
-- Folder rute memakai kebab-case Bahasa Indonesia: `radar-kapal`, `sos-insiden`, `manage-pelayaran`, `izin-berlayar`, `laporan-tangkapan`, `data-kapal`, `manajemen-akun`.
+- Folder rute memakai kebab-case Bahasa Indonesia: `radar-kapal`, `sos-insiden`, `manage-pelayaran`, `izin-berlayar`, `laporan-tangkapan`, `data-kapal`, `mercusuar-apung`, `manajemen-akun`.
 - ID entitas UI: `JDW-*` (jadwal), `IZN-*` (izin), `LTK-*` (laporan tangkapan), `INS-*` (insiden), `KPL-*` (kapal di DB), `GT-*` (kapal di dataset UI), `555-*` (Nahkoda), `333-*` (Kru), `MA-*` (mercusuar apung).
 - Komponen React: PascalCase; data/helper: camelCase; file data statis: `*-data.ts`.
 - Warna Tailwind sering ditulis arbitrer dengan hex langsung, mis. `text-[#1668E3]`, `bg-[#F5F7FB]`.

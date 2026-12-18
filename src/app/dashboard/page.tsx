@@ -595,15 +595,24 @@ export default function DashboardPage() {
 
         {/* MERCUSUAR APUNG */}
         <section id="mercusuar-apung" aria-label="Mercusuar Apung" className="space-y-2.5">
-          <p className="text-[10px] font-bold tracking-[0.07em] uppercase text-[#94A3B8]">
-            MERCUSUAR APUNG
-          </p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[10px] font-bold tracking-[0.07em] uppercase text-[#94A3B8]">
+              MERCUSUAR APUNG
+            </p>
+            <Link
+              href="/mercusuar-apung"
+              className="text-[11.5px] font-semibold text-[#1668E3] hover:underline"
+            >
+              Kelola Mercusuar
+            </Link>
+          </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
             {buoys.map((buoy) => (
-              <div
+              <Link
                 key={buoy.id}
-                className="rounded-[12px] bg-white border border-[#E8EDF5] px-3.5 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+                href={`/mercusuar-apung/${buoy.id}`}
+                className="card-interactive block rounded-[12px] bg-white border border-[#E8EDF5] px-3.5 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-start gap-2">
@@ -654,7 +663,7 @@ export default function DashboardPage() {
                     {buoy.time}
                   </span>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         </section>

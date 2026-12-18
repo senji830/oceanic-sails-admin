@@ -1,13 +1,15 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { AdminShell } from "@/components/admin-shell";
 import { ShipIllustration } from "@/components/ship-illustration";
 import {
-  INITIAL_VESSELS,
   VesselOperationalStatus,
   formatDecimalId,
+  getVesselsServerSnapshot,
+  getVesselsSnapshot,
+  subscribeVessels,
 } from "@/components/vessel-data";
 
 type StatusFilter = "Semua" | "Berlayar" | "Di Pelabuhan" | "Dokumen Habis";
@@ -27,6 +29,11 @@ function statusPillClass(status: VesselOperationalStatus): string {
 }
 
 export default function DataKapalPage() {
+  const vessels = useSyncExternalStore(
+    subscribeVessels,
+    getVesselsSnapshot,
+    getVesselsServerSnapshot
+  );
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState("Semua Jenis");
   const [gearFilter, setGearFilter] = useState("Semua Alat Tangkap");
@@ -41,25 +48,25 @@ export default function DataKapalPage() {
     setTimeout(() => setToast(null), 3200);
   }
 
-  const sailingCount = INITIAL_VESSELS.filter(
+  const sailingCount = vessels.filter(
     (v) => v.status !== "Di pelabuhan"
   ).length;
-  const portCount = INITIAL_VESSELS.filter(
+  const portCount = vessels.filter(
     (v) => v.status === "Di pelabuhan"
   ).length;
-  const expiringCount = INITIAL_VESSELS.filter((v) => v.docExpiringSoon).length;
+  const expiringCount = vessels.filter((v) => v.docExpiringSoon).length;
 
   const gearOptions = useMemo(
     () => [
       "Semua Alat Tangkap",
-      ...Array.from(new Set(INITIAL_VESSELS.map((v) => v.gearType))),
+      ...Array.from(new Set(vessels.map((v) => v.gearType))),
     ],
-    []
+    [vessels]
   );
 
   const filteredVessels = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return INITIAL_VESSELS.filter((v) => {
+    return vessels.filter((v) => {
       if (activeTab === "Berlayar" && v.status === "Di pelabuhan") return false;
       if (activeTab === "Di Pelabuhan" && v.status !== "Di pelabuhan")
         return false;
@@ -76,7 +83,7 @@ export default function DataKapalPage() {
       }
       return true;
     });
-  }, [search, typeFilter, gearFilter, statusDropdown, activeTab]);
+  }, [vessels, search, typeFilter, gearFilter, statusDropdown, activeTab]);
 
   function toggleRow(id: string) {
     setSelectedIds((prev) =>
@@ -163,7 +170,7 @@ export default function DataKapalPage() {
         <section className="stagger-grid grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
           {[
             {
-              value: String(INITIAL_VESSELS.length),
+              value: String(vessels.length),
               label: "Total Kapal",
               meta: "terdaftar",
               icon: (
@@ -328,7 +335,7 @@ export default function DataKapalPage() {
           <div className="flex flex-wrap items-center gap-2">
             {(
               [
-                { key: "Semua", label: `Semua (${INITIAL_VESSELS.length})` },
+                { key: "Semua", label: `Semua (${vessels.length})` },
                 { key: "Berlayar", label: `Berlayar (${sailingCount})` },
                 { key: "Di Pelabuhan", label: `Di Pelabuhan (${portCount})` },
                 {
@@ -402,13 +409,34 @@ export default function DataKapalPage() {
                     >
                       {v.status}
                     </span>
-                    <span className="absolute top-2.5 right-3 z-10 text-[10.5px] font-bold text-[#475569] tabular-nums">
+                    <span
+                      className={`absolute top-2.5 right-3 z-10 text-[10.5px] font-bold tabular-nums ${
+                        v.photoUrl
+                          ? "px-2 py-0.5 rounded-full bg-white/90 text-[#334155] shadow-xs"
+                          : "text-[#475569]"
+                      }`}
+                    >
                       {v.id}
                     </span>
 
-                    <div className="w-[185px] translate-y-1">
-                      <ShipIllustration />
-                    </div>
+                    {v.photoUrl ? (
+                      <>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={v.photoUrl}
+                          alt={v.name}
+                          className="w-full h-full object-cover"
+                        />
+                        <div
+                          aria-hidden="true"
+                          className="absolute inset-0 bg-gradient-to-b from-[#0F172A]/20 via-transparent to-[#0F172A]/20 pointer-events-none"
+                        />
+                      </>
+                    ) : (
+                      <div className="w-[185px] translate-y-1">
+                        <ShipIllustration />
+                      </div>
+                    )}
 
                     <span
                       className={`absolute bottom-2.5 left-2.5 z-10 px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold shadow-sm ${
@@ -501,8 +529,8 @@ export default function DataKapalPage() {
           >
             <div className="px-4 py-3 border-b border-[#F1F5F9] flex flex-wrap items-center justify-between gap-2">
               <p className="text-[12px] text-[#64748B]">
-                Menampilkan 1-{filteredVessels.length} dari{" "}
-                {INITIAL_VESSELS.length} kapal
+                Menampilkan 1-{filteredVessels.length} dari {vessels.length}{" "}
+                kapal
               </p>
               <button
                 type="button"
@@ -562,9 +590,18 @@ export default function DataKapalPage() {
                       <td className="py-3 px-3 whitespace-nowrap">
                         <div className="flex items-center gap-2.5">
                           <div className="w-10 h-8 rounded-[8px] bg-[#EAF3FF] border border-[#D8E7FF] flex items-center justify-center shrink-0 overflow-hidden">
-                            <div className="w-8">
-                              <ShipIllustration />
-                            </div>
+                            {v.photoUrl ? (
+                              /* eslint-disable-next-line @next/next/no-img-element */
+                              <img
+                                src={v.photoUrl}
+                                alt={v.name}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <div className="w-8">
+                                <ShipIllustration />
+                              </div>
+                            )}
                           </div>
                           <div>
                             <Link

@@ -77,6 +77,10 @@ Aturan dokumentasi yang mengikat:
   - `/data-kapal/tambah` -> `src/app/data-kapal/tambah/page.tsx` (`VesselForm` mode `create` 7 bagian + pratinjau kartu & kelengkapan data live)
   - `/data-kapal/[id]` -> `src/app/data-kapal/[id]/page.tsx` (Detail Kapal 6 tab: Ringkasan, Spesifikasi Teknis, Dokumen dan Izin, Perangkat Pelacak, Riwayat Pelayaran, Awak)
   - `/data-kapal/[id]/edit` -> `src/app/data-kapal/[id]/edit/page.tsx` (`VesselForm` mode `edit` dengan No. Registrasi terkunci & panel Nonaktifkan Kapal)
+  - `/mercusuar-apung` -> `src/app/mercusuar-apung/page.tsx` (Mercusuar Apung: 4 KPI, Peta Mercusuar Apung interaktif, Status Jaringan, & grid kartu 6 unit)
+  - `/mercusuar-apung/tambah` -> `src/app/mercusuar-apung/tambah/page.tsx` (`BuoyForm` mode `create` 5 bagian + pemilih titik peta & pratinjau kartu live)
+  - `/mercusuar-apung/[id]` -> `src/app/mercusuar-apung/[id]/page.tsx` (Detail Mercusuar 5 tab: Ringkasan, Spesifikasi, Kapal Terhubung, Riwayat Sinyal, Inspeksi dan Perawatan + Jadwalkan Inspeksi)
+  - `/mercusuar-apung/[id]/edit` -> `src/app/mercusuar-apung/[id]/edit/page.tsx` (`BuoyForm` mode `edit` dengan ID unit terkunci & panel Nonaktifkan Mercusuar)
   - `/manajemen-akun` -> `src/app/manajemen-akun/page.tsx`
   - `/manajemen-akun/tambah` -> `src/app/manajemen-akun/tambah/page.tsx` (`AccountForm` mode `create`)
   - `/manajemen-akun/[id]` -> `src/app/manajemen-akun/[id]/page.tsx` (Detail Akun 5 tab)
@@ -97,22 +101,24 @@ Aturan dokumentasi yang mengikat:
   - `schedule-data.ts` & `schedule-route-map.tsx` -> dataset 10 jadwal pelayaran, kalender 14 hari, kapal/nahkoda/kru, perbekalan, ilustrasi kapal, & Peta Rute Tangkap SVG
   - `permit-data.ts` -> dataset 8 pengajuan Izin Berlayar, pemeriksaan 6 syarat, susunan awak, & kode QR Laik Laut
   - `catch-report-data.ts` -> dataset 8 Laporan Tangkapan (`LTK-0031`..`LTK-0024`), komposisi bulanan, scan tangki AI, rekap jenis ikan, dan tarif pajak/retribusi
-  - `vessel-data.ts` & `vessel-form.tsx` -> dataset 6 kapal terdaftar (`GT-15-0298`..`GT-30-0556`), dokumen/izin, perangkat pelacak, riwayat pelayaran, & formulir 7 bagian Tambah/Edit Kapal
+  - `vessel-data.ts` & `vessel-form.tsx` -> dataset 6 kapal terdaftar (`GT-15-0298`..`GT-30-0556`), dokumen/izin, perangkat pelacak, riwayat pelayaran, & formulir 7 bagian Tambah/Edit Kapal (termasuk unggah foto kapal lokal)
+  - `buoy-data.ts`, `buoy-illustration.tsx`, & `buoy-form.tsx` -> dataset 6 mercusuar apung (`MA-01`..`MA-06`), ilustrasi SVG mercusuar, jadwal inspeksi, & formulir 5 bagian Tambah/Edit Mercusuar
 
 ## Alur Navigasi & Integrasi Antar Fitur
 
 - **Peta Alur Utama**:
   - **Autentikasi**: `/` atau `/login` -> `/dashboard` (tombol **Keluar** di sidebar -> `/login`).
-  - **Dashboard (`/dashboard`)**: kartu SOS -> `/sos-insiden/INS-0128` & `/radar-kapal`; `Buka Izin Berlayar` -> `/izin-berlayar`; `Buka Laporan` -> `/laporan-tangkapan`; `Log Aktivitas (Lihat Semua)` -> `/sos-insiden`; `Pengguna Aktif (Lihat Semua)` -> `/manajemen-akun`. Menu yang belum memiliki halaman khusus memakai anchor valid di `/dashboard` (`#isi-bbm`, `#radar-kapal`, `#mercusuar-apung`, `#keuangan`, `#aktivitas`).
+  - **Dashboard (`/dashboard`)**: kartu SOS -> `/sos-insiden/INS-0128` & `/radar-kapal`; `Kelola Mercusuar` & setiap kartu mercusuar -> `/mercusuar-apung` & `/mercusuar-apung/[id]`; `Buka Izin Berlayar` -> `/izin-berlayar`; `Buka Laporan` -> `/laporan-tangkapan`; `Log Aktivitas (Lihat Semua)` -> `/sos-insiden`; `Pengguna Aktif (Lihat Semua)` -> `/manajemen-akun`. Menu yang belum memiliki halaman khusus memakai anchor valid di `/dashboard` (`#isi-bbm`, `#keuangan`, `#aktivitas`).
   - **Manajemen Akun**: `/manajemen-akun` -> `/manajemen-akun/tambah` -> `/manajemen-akun/[id]/berhasil` -> `/manajemen-akun/[id]` <-> `/manajemen-akun/[id]/edit`.
-  - **Monitoring**: `/radar-kapal` <-> `/live-maps` <-> `/sos-insiden/INS-0128`; tombol `Tangani Insiden` / `Tangani` pada Radar Kapal dan Live Maps (termasuk mode layar penuh) langsung menuju `/sos-insiden/INS-0128`; tombol `Buka Pusat SOS` -> `/sos-insiden`; `Jadwalkan Pelayaran` (tab Di Pelabuhan di Live Maps) -> `/manage-pelayaran/buat`.
+  - **Monitoring**: `/radar-kapal` <-> `/live-maps` <-> `/sos-insiden/INS-0128`; tombol `Tangani Insiden` / `Tangani` pada Radar Kapal dan Live Maps (termasuk mode layar penuh) langsung menuju `/sos-insiden/INS-0128`; tombol `Buka Pusat SOS` -> `/sos-insiden`; `Jadwalkan Pelayaran` (tab Di Pelabuhan di Live Maps) -> `/manage-pelayaran/buat`; `Kelola` & ID mercusuar di Radar Kapal serta `Detail Unit MA-04` di Live Maps mengarah ke `/mercusuar-apung` & `/mercusuar-apung/[id]`.
   - **SOS dan Insiden**: `/sos-insiden` -> `/sos-insiden/[id]` -> `/sos-insiden/[id]/kirim-bantuan`.
   - **Pelayaran, Izin, & Tangkapan**:
     - `/manage-pelayaran` -> `/manage-pelayaran/buat` -> `/manage-pelayaran/[id]/kirim` -> `/manage-pelayaran/[id]` -> (pelayaran selesai) `/laporan-tangkapan/[reportCode]` & `/laporan-tangkapan/[reportCode]/perhitungan`.
     - `/izin-berlayar` -> `/izin-berlayar/[id]` -> `/izin-berlayar/[id]/disetujui`.
     - `/laporan-tangkapan` -> `/laporan-tangkapan/[id]` (transisi `Perlu verifikasi` -> `Terverifikasi`) -> `/laporan-tangkapan/[id]/perhitungan`.
   - **Data Master**:
-    - `/data-kapal` (Kartu & Tabel) -> `/data-kapal/tambah` & `/data-kapal/[id]` <-> `/data-kapal/[id]/edit`; dari Detail Kapal juga terhubung ke `/manage-pelayaran/buat`, `/manage-pelayaran/[id]`, `/manajemen-akun`, `/live-maps`, dan `/radar-kapal`; tombol `Detail Kapal` di Live Maps mengarah ke `/data-kapal/[id]`.
+    - `/data-kapal` (Kartu & Tabel) -> `/data-kapal/tambah` & `/data-kapal/[id]` <-> `/data-kapal/[id]/edit`; dari Detail Kapal juga terhubung ke `/manage-pelayaran/buat`, `/manage-pelayaran/[id]`, `/manajemen-akun`, `/live-maps`, dan `/radar-kapal`; tombol `Detail Kapal` di Live Maps dan Radar Kapal mengarah ke `/data-kapal/[id]`.
+    - `/mercusuar-apung` -> `/mercusuar-apung/tambah` & `/mercusuar-apung/[id]` <-> `/mercusuar-apung/[id]/edit`; terhubung ke `/radar-kapal`, `/live-maps`, `/data-kapal/[id]` (kapal dalam jangkauan), dan `/sos-insiden/INS-0128`.
 - **Aturan Penyesuaian Alur saat Menambah / Mengubah Fitur**:
   - Setiap kali halaman fitur baru dibuat (misalnya `Isi BBM`, `Data Kapal`, `Mercusuar Apung`, `Modal Operasional`, `Laporan Keuangan`, `Pengaturan`), wajib memperbarui:
     1. `NAV_GROUPS` dan union type `activeHref` di `src/components/admin-shell.tsx` (ganti anchor `/dashboard#...` ke rute baru & samakan label sidebar dengan judul halaman).

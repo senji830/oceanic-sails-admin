@@ -1138,12 +1138,20 @@ export default function LiveMapsPage() {
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#F1F5F9]">
-                      <Link
-                        href="/radar-kapal"
-                        className="text-[11.5px] font-semibold text-[#1D4ED8] hover:underline"
-                      >
-                        Lihat di Radar
-                      </Link>
+                      <div className="flex items-center gap-3">
+                        <Link
+                          href="/radar-kapal"
+                          className="text-[11.5px] font-semibold text-[#1D4ED8] hover:underline"
+                        >
+                          Lihat di Radar
+                        </Link>
+                        <Link
+                          href="/mercusuar-apung/MA-04"
+                          className="text-[11.5px] font-semibold text-[#1D4ED8] hover:underline"
+                        >
+                          Detail Unit MA-04
+                        </Link>
+                      </div>
                       <div className="flex items-center gap-2">
                         <button
                           type="button"

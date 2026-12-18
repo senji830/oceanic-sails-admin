@@ -1050,7 +1050,7 @@ export default function RadarKapalPage() {
                     5 dari 6 aktif
                   </span>
                   <Link
-                    href="/dashboard#mercusuar-apung"
+                    href="/mercusuar-apung"
                     className="text-[11.5px] font-semibold text-[#1668E3] hover:underline"
                   >
                     Kelola
@@ -1082,9 +1082,12 @@ export default function RadarKapalPage() {
                               }`}
                             />
                             <div>
-                              <p className="font-bold text-[#0F172A] leading-tight">
+                              <Link
+                                href={`/mercusuar-apung/${b.id}`}
+                                className="font-bold text-[#0F172A] hover:text-[#1668E3] leading-tight transition-colors"
+                              >
                                 {b.id}
-                              </p>
+                              </Link>
                               <p className="text-[10.5px] text-[#94A3B8]">
                                 {b.location}
                               </p>

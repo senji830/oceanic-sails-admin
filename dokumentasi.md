@@ -114,10 +114,16 @@ Kata sandi admin disimpan dalam bentuk hash `scrypt` bergaram (*salted hash*) di
 │   │   │       └── perhitungan/page.tsx # Perhitungan Pajak & Retribusi (input Harga Jual Final & Finalkan)
 │   │   ├── data-kapal/
 │   │   │   ├── page.tsx             # Data Kapal (KPI, filter, mode Kartu & Tabel + Ekspor CSV)
-│   │   │   ├── tambah/page.tsx      # Tambah Kapal Baru (7 bagian + pratinjau kartu & kelengkapan)
+│   │   │   ├── tambah/page.tsx      # Tambah Kapal Baru (7 bagian + unggah foto + pratinjau kartu & kelengkapan)
 │   │   │   └── [id]/
 │   │   │       ├── page.tsx         # Detail Kapal (6 tab: Ringkasan, Spesifikasi, Dokumen, Pelacak, Riwayat, Awak)
 │   │   │       └── edit/page.tsx    # Edit Kapal (7 bagian + Informasi Kapal & Nonaktifkan Kapal)
+│   │   ├── mercusuar-apung/
+│   │   │   ├── page.tsx             # Mercusuar Apung (KPI, Peta Mercusuar, Status Jaringan, 6 Kartu Unit)
+│   │   │   ├── tambah/page.tsx      # Tambah Mercusuar Baru (5 bagian + pemilih titik peta & pratinjau)
+│   │   │   └── [id]/
+│   │   │       ├── page.tsx         # Detail Mercusuar (5 tab + chart sinyal 24 jam & Jadwalkan Inspeksi)
+│   │   │       └── edit/page.tsx    # Edit Mercusuar (5 bagian + Informasi Unit & Nonaktifkan Mercusuar)
 │   │   ├── manajemen-akun/
 │   │   │   ├── page.tsx             # Daftar Akun Nahkoda & Kru + Filter + Ekspor CSV
 │   │   │   ├── tambah/page.tsx      # Tambah Akun Baru (Form lengkap + OCR KTP)
